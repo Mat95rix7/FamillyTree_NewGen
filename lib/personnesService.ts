@@ -1,5 +1,6 @@
 import { supabaseAdmin as supabase } from "@/lib/supabaseAdmin";
 import imagekit from "@/lib/imagekit";
+import { toFile } from "@imagekit/nodejs"
 import { getAge } from "@/lib/getAge";
 import { HttpError } from "@/lib/apiHelpers";
 import type { Personne } from "@/types";
@@ -16,8 +17,11 @@ async function uploadPhotoFromFormData(
   const file = formData.get("photo");
   if (!file || typeof file === "string" || file.size === 0) return null;
 
-  const result = await imagekit.upload({
-    file: Buffer.from(await file.arrayBuffer()),
+  const result = await imagekit.files.upload({
+    file: await toFile(
+      Buffer.from(await file.arrayBuffer()),
+      file.name
+    ),
     fileName: `${Date.now()}-${file.name}`,
     folder: "/users",
   });
@@ -29,7 +33,7 @@ async function deleteUploadedPhoto(photoUrl?: string | null): Promise<void> {
   if (!photoUrl) return;
   try {
     const imageId = photoUrl.split("/").pop()?.split(".")[0];
-    if (imageId) await imagekit.deleteFile(imageId);
+    if (imageId) await imagekit.files.delete(imageId);
   } catch (imageError) {
     console.warn("Erreur lors de la suppression de l'image:", imageError);
   }
