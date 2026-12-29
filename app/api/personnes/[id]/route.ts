@@ -3,8 +3,8 @@ import {
   getOnePersonne,
   updatePersonne,
   deletePersonne,
-} from "@/lib/personnesService";
-import { requireActiveUser, requireAdmin } from "@/lib/apiAuth";
+} from "@/application/personnesService";
+import { requireActiveUser, requireAdmin } from "@/application/authService";
 import { jsonError } from "@/lib/apiHelpers";
 
 interface RouteContext {
@@ -12,23 +12,20 @@ interface RouteContext {
 }
 
 export async function GET(request: NextRequest, { params }: RouteContext) {
-  const auth = await requireActiveUser(request);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    await requireActiveUser(request);
     const { id } = await params;
     const personne = await getOnePersonne(id);
     return NextResponse.json(personne);
   } catch (error) {
+    console.error("Erreur GET /api/personnes/[id]:", error);
     return jsonError(error);
   }
 }
 
 export async function PUT(request: NextRequest, { params }: RouteContext) {
-  const auth = await requireAdmin(request);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    await requireAdmin(request);
     const { id } = await params;
     const formData = await request.formData();
     const personne = await updatePersonne(id, formData);
@@ -40,10 +37,8 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
 }
 
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
-  const auth = await requireAdmin(request);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    await requireAdmin(request);
     const { id } = await params;
     const result = await deletePersonne(id);
     return NextResponse.json(result);

@@ -10,9 +10,9 @@ import {
   InformationCircleIcon,
   TrashIcon,
 } from "@heroicons/react/24/solid";
-import { apiFetch, getPhotoUrl, readApiError } from "@/lib/FetchAPI";
+import { apiFetch, readApiError } from "@/lib/FetchAPI";
+import { getPhotoUrl, formatDateFR } from "@/lib/utils"
 import { useApi } from "@/hooks/useApi";
-import { formatDateFR } from "@/lib/format";
 import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { TreesIcon } from "lucide-react";
@@ -86,10 +86,10 @@ export default function PersonneDetailContent() {
                 width={150}
                 height={150}
                 loading="eager"
-                className="rounded-full border-4 border-brand shadow-lg"
+                className="mt-0! size-52 border-4 border-brand shadow-lg rounded-xl object-cover"
               />
               {personne.age && (
-                <div className="absolute top-2 right-0 bg-warning-400 text-fg-inverse font-bold text-xs px-2 py-1 rounded-bl-lg rounded-tr-xl border-2 border-brand md:hidden">
+                <div className="absolute top-0 right-0 bg-warning-400 text-fg-inverse font-bold text-xs px-2 py-1 rounded-bl-lg rounded-tr-xl border-2 border-brand md:hidden">
                   {personne.age} ans
                 </div>
               )}

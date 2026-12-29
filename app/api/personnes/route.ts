@@ -1,13 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAllPersonnes, createPersonne } from "@/lib/personnesService";
-import { requireActiveUser, requireAdmin } from "@/lib/apiAuth";
+import { getAllPersonnes, createPersonne } from "@/application/personnesService";
+import { requireActiveUser, requireAdmin } from "@/application/authService";
 import { jsonError } from "@/lib/apiHelpers";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireActiveUser(request);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    await requireActiveUser(request);
     const personnes = await getAllPersonnes();
     return NextResponse.json(personnes);
   } catch (error) {
@@ -17,10 +15,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireAdmin(request);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    await requireAdmin(request);
     const formData = await request.formData();
     const personne = await createPersonne(formData);
     return NextResponse.json(personne, { status: 201 });

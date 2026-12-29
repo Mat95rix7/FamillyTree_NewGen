@@ -2,7 +2,7 @@
 import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { getPhotoUrl } from "@/lib/FetchAPI";
+import { getPhotoUrl } from "@/lib/utils";
 import type { Personne } from "@/types";
 
 interface PersonCardProps {

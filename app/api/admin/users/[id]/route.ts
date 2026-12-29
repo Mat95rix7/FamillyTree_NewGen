@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { requireAdmin } from "@/lib/apiAuth";
-import { jsonError, HttpError } from "@/lib/apiHelpers";
+import { requireAdmin } from "@/application/authService";
+import { adminUsersRepo } from "@/infrastructure";
+import { HttpError, jsonError } from "@/lib/apiHelpers";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -10,31 +10,24 @@ interface RouteContext {
 interface UpdateUserBody {
   username?: string;
   email?: string;
-  role?: string;
+  role?: "admin" | "user";
   isActive?: boolean;
 }
 
 export async function PUT(req: NextRequest, { params }: RouteContext) {
-  const auth = await requireAdmin(req);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    await requireAdmin(req);
+
     const { id } = await params;
     const body = (await req.json()) as UpdateUserBody;
     const { username, email, role, isActive } = body ?? {};
 
-    const { error: profileError } = await supabaseAdmin
-      .from("profiles")
-      .update({ username, role, isActive, email })
-      .eq("id", id);
-
-    if (profileError) throw profileError;
-
-    if (email) {
-      const { error: emailError } =
-        await supabaseAdmin.auth.admin.updateUserById(id, { email });
-      if (emailError) throw emailError;
-    }
+    await adminUsersRepo.update(id, {
+      username,
+      email,
+      role: role === undefined ? undefined : role === "admin" ? "admin" : "user",
+      isActive,
+    });
 
     return NextResponse.json({
       message: "Utilisateur mis à jour avec succès",
@@ -46,10 +39,8 @@ export async function PUT(req: NextRequest, { params }: RouteContext) {
 }
 
 export async function DELETE(req: NextRequest, { params }: RouteContext) {
-  const auth = await requireAdmin(req);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    const auth = await requireAdmin(req);
     const { id } = await params;
 
     if (id === auth.id) {
@@ -59,8 +50,7 @@ export async function DELETE(req: NextRequest, { params }: RouteContext) {
       );
     }
 
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(id);
-    if (error) throw error;
+    await adminUsersRepo.delete(id);
 
     return NextResponse.json({
       message: "Utilisateur supprimé avec succès",

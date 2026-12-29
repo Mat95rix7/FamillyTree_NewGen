@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getSupabaseServer } from "@/lib/supabaseServer";
-import { jsonError } from "@/lib/apiHelpers";
+import { authPort } from "@/infrastructure";
+import { HttpError, jsonError } from "@/lib/apiHelpers";
 
 interface AuthBody {
   action?: string;
@@ -15,73 +15,39 @@ export async function POST(request: NextRequest) {
     const { action, email, password, username } = body ?? {};
 
     if (!action) {
-      return NextResponse.json(
-        { error: "Action is required" },
-        { status: 400 }
-      );
+      throw new HttpError(400, "Action is required");
     }
-
-    const supabase = await getSupabaseServer();
 
     if (action === "login") {
       if (!email || !password) {
-        return NextResponse.json(
-          { error: "Email et mot de passe requis" },
-          { status: 400 }
-        );
+        throw new HttpError(400, "Email et mot de passe requis");
       }
 
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
-      }
-
-      return NextResponse.json({
-        success: true,
-        user: { id: data.user?.id, email: data.user?.email },
-      });
+      const user = await authPort.signInWithPassword(email, password);
+      return NextResponse.json({ success: true, user });
     }
 
     if (action === "register") {
       if (!email || !password || !username) {
-        return NextResponse.json(
-          { error: "Email, mot de passe et nom d'utilisateur requis" },
-          { status: 400 }
+        throw new HttpError(
+          400,
+          "Email, mot de passe et nom d'utilisateur requis"
         );
       }
 
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { username } },
-      });
-
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
-      }
-
+      const result = await authPort.signUp(email, password, username);
       return NextResponse.json({
         success: true,
-        // Si la confirmation d'email est activée, aucune session n'est créée.
-        needsEmailConfirmation: !data.session,
+        needsEmailConfirmation: result.needsEmailConfirmation,
       });
     }
 
     if (action === "logout") {
-      const { error } = await supabase.auth.signOut();
-
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
-      }
-
+      await authPort.signOut();
       return NextResponse.json({ success: true });
     }
 
-    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+    throw new HttpError(400, "Invalid action");
   } catch (error) {
     console.error("Erreur POST /api/auth:", error);
     return jsonError(error);

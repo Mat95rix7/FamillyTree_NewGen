@@ -7,7 +7,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { useRouter } from "next/navigation";
 import { apiFetch, readApiError } from "@/lib/FetchAPI";
-import { getAge } from "@/lib/getAge";
+import { getAge } from "@/lib/utils";
 import type { Id, Personne } from "@/types";
 
 interface PersonFormProps {

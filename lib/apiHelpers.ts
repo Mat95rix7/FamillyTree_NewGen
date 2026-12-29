@@ -11,6 +11,18 @@ export class HttpError extends Error {
   }
 }
 
+export function isNextInternalError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const digest = (error as { digest?: unknown }).digest;
+  if (typeof digest !== "string") return false;
+  return (
+    digest.startsWith("NEXT_REDIRECT") ||
+    digest.startsWith("NEXT_NOT_FOUND") ||
+    digest.startsWith("NEXT_HTTP_ERROR_FALLBACK") ||
+    digest === "NEXT_PRERENDER_INTERRUPTED"
+  );
+}
+
 export function getErrorMessage(
   error: unknown,
   fallback = "Une erreur est survenue"
@@ -37,6 +49,9 @@ function getErrorStatus(error: unknown, fallback: number): number {
 }
 
 export function jsonError(error: unknown, status = 500): NextResponse {
+  if (isNextInternalError(error)) {
+    throw error;
+  }
   return NextResponse.json(
     { error: getErrorMessage(error) },
     { status: getErrorStatus(error, status) }

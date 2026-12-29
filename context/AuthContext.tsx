@@ -28,6 +28,7 @@ export interface AuthContextValue {
     username: string
   ) => Promise<RegisterResult>;
   logout: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
 }
 
 interface AuthUserResponse {
@@ -72,43 +73,57 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsActive(null);
   }, []);
 
-  // 🔹 Récupération de l'utilisateur et du profil
-  const fetchUserProfile = useCallback(async (): Promise<void> => {
-    try {
-      const res = await fetch("/api/auth/user", { cache: "no-store" });
-      if (!res.ok) {
-        resetAuthState();
-        return;
-      }
+  const loadUserProfile = useCallback(
+    async (signal?: AbortSignal): Promise<void> => {
+      try {
+        const res = await fetch("/api/auth/user", {
+          cache: "no-store",
+          signal,
+        });
+        if (!res.ok) {
+          resetAuthState();
+          return;
+        }
 
-      const data: AuthUserResponse = await res.json();
-      if (data?.user) {
-        setIsConnected(true);
-        setRole(data.profile?.role === "admin" ? "admin" : "user");
-        setUsername(
-          data.profile?.username ||
-            data.user.email?.split("@")[0] ||
-            null
-        );
-        setIsActive(data.profile?.isActive ?? false);
-      } else {
+        const data: AuthUserResponse = await res.json();
+        if (signal?.aborted) return;
+
+        if (data?.user) {
+          setIsConnected(true);
+          setRole(data.profile?.role === "admin" ? "admin" : "user");
+          setUsername(
+            data.profile?.username ||
+              data.user.email?.split("@")[0] ||
+              null
+          );
+          setIsActive(data.profile?.isActive ?? false);
+        } else {
+          resetAuthState();
+        }
+      } catch (err) {
+        if (signal?.aborted) return;
+        console.error("Erreur récupération profil:", err);
         resetAuthState();
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
       }
-    } catch (err) {
-      console.error("Erreur récupération profil:", err);
-      resetAuthState();
-    } finally {
-      setIsLoading(false);
-    }
-  }, [resetAuthState]);
+    },
+    [resetAuthState]
+  );
 
   useEffect(() => {
-    // Charge le profil utilisateur au montage du provider.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchUserProfile();
-  }, [fetchUserProfile]);
+    const controller = new AbortController();
 
-  // 🔹 Login
+    const run = async () => {
+      await loadUserProfile(controller.signal);
+    };
+
+    void run();
+    return () => controller.abort();
+  }, [loadUserProfile]);
+
   const login = useCallback(
     async (email: string, password: string): Promise<boolean> => {
       setIsLoading(true);
@@ -119,16 +134,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
           body: JSON.stringify({ action: "login", email, password }),
         });
         if (!res.ok) return false;
-        await fetchUserProfile();
+        await loadUserProfile();
         return true;
       } finally {
         setIsLoading(false);
       }
     },
-    [fetchUserProfile]
+    [loadUserProfile]
   );
 
-  // 🔹 Register
   const register = useCallback(
     async (
       email: string,
@@ -143,7 +157,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           body: JSON.stringify({ action: "register", email, password, username }),
         });
         if (res.ok) {
-          await fetchUserProfile();
+          await loadUserProfile();
           return { success: true };
         }
         const body = (await res
@@ -154,10 +168,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setIsLoading(false);
       }
     },
-    [fetchUserProfile]
+    [loadUserProfile]
   );
 
-  // 🔹 Logout
   const logout = useCallback(async (): Promise<void> => {
     try {
       await fetch("/api/auth", {
@@ -180,8 +193,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
       login,
       register,
       logout,
+      refreshProfile: loadUserProfile,
     }),
-    [isConnected, role, username, isActive, isLoading, login, register, logout]
+    [
+      isConnected,
+      role,
+      username,
+      isActive,
+      isLoading,
+      login,
+      register,
+      logout,
+      loadUserProfile,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -4,8 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import Loading from "@/components/Loading";
 import FamilleContent from "@/components/FamilleContent";
-import { getFamilleByHommeMarie } from "@/lib/famillesService";
-import { getSupabaseServer } from "@/lib/supabaseServer";
+import { getFamilleByHommeMarie } from "@/application/famillesService";
+import { getSupabaseServer } from "@/infrastructure/db/supabase/supabaseServer";
 
 // Même exigence que la route API : utilisateur connecté et actif
 async function verifierUtilisateurActif() {

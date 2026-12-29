@@ -1,23 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { requireAdmin } from "@/lib/apiAuth";
-import { jsonError, HttpError } from "@/lib/apiHelpers";
+import { requireAdmin } from "@/application/authService";
+import { adminUsersRepo } from "@/infrastructure";
+import { HttpError, jsonError } from "@/lib/apiHelpers";
 
 interface CreateUserBody {
   email?: string;
   password?: string;
   username?: string;
-  role?: string;
+  role?: "admin" | "user";
   isActive?: boolean;
 }
 
 const MAX_LIMIT = 100;
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAdmin(req);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    await requireAdmin(req);
+
     const { searchParams } = new URL(req.url);
     const parsedPage = parseInt(searchParams.get("page") || "1", 10);
     const parsedLimit = parseInt(searchParams.get("limit") || "10", 10);
@@ -26,38 +25,10 @@ export async function GET(req: NextRequest) {
       Number.isFinite(parsedLimit) && parsedLimit > 0
         ? Math.min(parsedLimit, MAX_LIMIT)
         : 10;
-    const search = (searchParams.get("search") || "").trim();
-    const offset = (page - 1) * limit;
+    const search = searchParams.get("search") || "";
 
-    let query = supabaseAdmin
-      .from("profiles")
-      .select("id, username, email, role, isActive", { count: "exact" });
-
-    if (search) {
-      // Neutralise les caractères réservés à la syntaxe de filtre PostgREST.
-      const term = search.replace(/[(),]/g, " ").trim();
-      if (term) {
-        query = query.or(
-          `username.ilike.%${term}%,email.ilike.%${term}%`
-        );
-      }
-    }
-
-    const { data, error, count } = await query
-      .order("id", { ascending: false })
-      .range(offset, offset + limit - 1);
-
-    if (error) throw error;
-
-    return NextResponse.json({
-      users: data ?? [],
-      pagination: {
-        total: count,
-        pages: Math.ceil((count || 0) / limit),
-        currentPage: page,
-        limit,
-      },
-    });
+    const result = await adminUsersRepo.list({ page, limit, search });
+    return NextResponse.json(result);
   } catch (error) {
     console.error("Erreur GET /api/admin/users:", error);
     return jsonError(error);
@@ -65,18 +36,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAdmin(req);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    await requireAdmin(req);
+
     const body = (await req.json()) as CreateUserBody;
-    const {
-      email,
-      password,
-      username,
-      role = "user",
-      isActive = true,
-    } = body ?? {};
+    const { email, password, username, role = "user", isActive = true } =
+      body ?? {};
 
     if (!email || !password || !username) {
       throw new HttpError(
@@ -85,43 +50,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { data: user, error: createError } =
-      await supabaseAdmin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-      });
+    const normalizedRole = role === "admin" ? "admin" : "user";
+    const created = await adminUsersRepo.create({
+      email,
+      password,
+      username,
+      role: normalizedRole,
+      isActive: Boolean(isActive),
+    });
 
-    if (createError) throw createError;
-
-    if (!user?.user) {
-      throw new HttpError(500, "Création utilisateur échouée");
-    }
-
-    const { error: profileError } = await supabaseAdmin
-      .from("profiles")
-      .insert([{ id: user.user.id, username, role, isActive, email }]);
-
-    if (profileError) {
-      // Évite un compte auth orphelin si la création du profil échoue.
-      try {
-        await supabaseAdmin.auth.admin.deleteUser(user.user.id);
-      } catch {
-        // Nettoyage best-effort : on remonte l'erreur de profil initiale.
-      }
-      throw profileError;
-    }
-
-    return NextResponse.json(
-      {
-        id: user.user.id,
-        email,
-        username,
-        role,
-        isActive,
-      },
-      { status: 201 }
-    );
+    return NextResponse.json(created, { status: 201 });
   } catch (error) {
     console.error("Erreur POST /api/admin/users:", error);
     return jsonError(error);

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getPhotoUrl } from "@/lib/FetchAPI";
-import { formatDateFR } from "@/lib/format";
+import { getPhotoUrl, formatDateFR } from "@/lib/utils";
 import type { FamilleData, Personne } from "@/types";
 
 interface FamilyMemberProps {
@@ -15,7 +14,7 @@ interface FamilyMemberProps {
 function FamilyMember({ role, personne, link, small = false, ordre = 0 }: FamilyMemberProps) {
   const imageSize = small ? 60 : 100;
   const minWidth = small
-    ? "min-w-[80px] md:min-w-[150px]"
+    ? "min-w-[100px] md:min-w-[150px]"
     : "min-w-[120px] md:min-w-[200px]";
   const border = ["Père", "Mère"].includes(role)
     ? "border-warning-500"
@@ -126,7 +125,7 @@ export default function FamilleContent({ famille }: { famille: FamilleData }) {
 
       {is_mari ? (
         <div className="flex flex-col items-center">
-          <div className="flex justify-center items-end gap-2 md:gap-10 mb-4 w-full px-2 md:px-4">
+          <div className="flex justify-center items-end md:gap-10 mb-4 w-full px-2 md:px-4">
             {grandsParents.map(({ role, personne }, index) => (
               <FamilyMember
                 key={index}

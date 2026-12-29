@@ -7,5 +7,5 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error("Variables d'environnement Supabase manquantes");
 }
 
-// Client pour le navigateur
+// Client navigateur uniquement (auth client / temps réel si besoin).
 export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);

@@ -1,13 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getHommesMaries } from "@/lib/famillesService";
-import { requireActiveUser } from "@/lib/apiAuth";
+import { getHommesMaries } from "@/application/famillesService";
+import { requireActiveUser } from "@/application/authService";
 import { jsonError } from "@/lib/apiHelpers";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireActiveUser(request);
-  if (auth instanceof NextResponse) return auth;
-
   try {
+    await requireActiveUser(request);
     const hommes = await getHommesMaries();
     return NextResponse.json(hommes);
   } catch (error) {

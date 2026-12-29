@@ -1,4 +1,11 @@
-import { supabase } from "@/lib/supabaseClient";
+export type AccessTokenProvider = () => Promise<string | null>;
+
+let tokenProvider: AccessTokenProvider | null = null;
+
+/** À appeler une fois au démarrage (ex. dans AuthContext) pour brancher le provider auth. */
+export function setAccessTokenProvider(provider: AccessTokenProvider | null) {
+  tokenProvider = provider;
+}
 
 export async function apiFetch(
   path: string,
@@ -6,14 +13,12 @@ export async function apiFetch(
 ): Promise<Response> {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
 
-  // Récupérer le token Supabase à la volée
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
   const headers = new Headers(options.headers);
-  if (session?.access_token) {
-    headers.set("Authorization", `Bearer ${session.access_token}`);
+  if (!headers.has("Authorization") && tokenProvider) {
+    const token = await tokenProvider();
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
   }
 
   return fetch(`/api${cleanPath}`, { ...options, headers });
@@ -35,10 +40,4 @@ export async function readApiError(
     // corps non JSON : on garde le message par défaut
   }
   return defaultMessage;
-}
-
-const DEFAULT_PHOTO_URL = "/default.png";
-
-export function getPhotoUrl(photoUrl?: string | null): string {
-  return photoUrl || DEFAULT_PHOTO_URL;
 }

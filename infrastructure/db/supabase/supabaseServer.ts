@@ -1,4 +1,4 @@
-// lib/supabaseServer.ts
+import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -27,8 +27,7 @@ export async function getSupabaseServer() {
             cookieStore.set(name, value, options)
           );
         } catch {
-          // setAll est appelé depuis un Server Component (cookies en lecture seule).
-          // Le proxy se charge de rafraîchir la session dans ce cas.
+          // Appelé depuis un Server Component (cookies en lecture seule).
         }
       },
     },
