@@ -91,8 +91,6 @@ export default function Navbar() {
     </>
   );
 
-  console.log(displayName, username)
-
   return (
     <header className="w-full bg-gradient-to-r from-brand to-secondary border-b-4 border-brand shadow-lg py-2 px-6 flex items-center justify-between z-50 relative">
       <div className="container mx-auto px-2 sm:px-3 max-w-7xl flex items-center h-full">

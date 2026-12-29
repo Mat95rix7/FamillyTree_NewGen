@@ -11,17 +11,32 @@ export class HttpError extends Error {
   }
 }
 
+
 export function isNextInternalError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
-  const digest = (error as { digest?: unknown }).digest;
-  if (typeof digest !== "string") return false;
+
+  const candidate = error as {
+    digest?: unknown;
+    message?: unknown;
+  };
+
+  const digest =
+    typeof candidate.digest === "string" ? candidate.digest : "";
+
+  const message =
+    typeof candidate.message === "string" ? candidate.message : "";
+
   return (
     digest.startsWith("NEXT_REDIRECT") ||
     digest.startsWith("NEXT_NOT_FOUND") ||
     digest.startsWith("NEXT_HTTP_ERROR_FALLBACK") ||
-    digest === "NEXT_PRERENDER_INTERRUPTED"
+    digest === "NEXT_PRERENDER_INTERRUPTED" ||
+    digest === "HANGING_PROMISE_REJECTION" ||
+    message.includes("NEXT_PRERENDER_INTERRUPTED") ||
+    message.includes("During prerendering")
   );
 }
+
 
 export function getErrorMessage(
   error: unknown,

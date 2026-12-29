@@ -11,19 +11,14 @@ import { HttpError, isNextInternalError } from "@/lib/apiHelpers";
 
 export const supabaseAuthAdapter: AuthPort = {
   async resolveIdentity(request?: Request): Promise<AuthSessionIdentity | null> {
-    let header: string | null = null;
-    try {
-      header = request?.headers?.get("authorization") ?? null;
-    } catch (error) {
-      if (isNextInternalError(error)) {
-        throw error;
-      }
-    }
+    const header = request?.headers.get("authorization") ?? null;
 
     if (header?.startsWith("Bearer ")) {
       const token = header.slice(7).trim();
+
       if (token) {
         const { data, error } = await supabaseAdmin.auth.getUser(token);
+
         if (!error && data.user) {
           return {
             id: data.user.id,
@@ -36,6 +31,7 @@ export const supabaseAuthAdapter: AuthPort = {
     try {
       const supabase = await getSupabaseServer();
       const { data, error } = await supabase.auth.getUser();
+
       if (!error && data.user) {
         return {
           id: data.user.id,
@@ -46,12 +42,12 @@ export const supabaseAuthAdapter: AuthPort = {
       if (isNextInternalError(error)) {
         throw error;
       }
+
       console.error("Erreur d'authentification par cookie:", error);
     }
 
     return null;
   },
-
   async signInWithPassword(
     email: string,
     password: string

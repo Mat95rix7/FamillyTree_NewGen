@@ -1,8 +1,12 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { connection, NextResponse, type NextRequest } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { authPort, profileRepo } from "@/infrastructure";
 import { jsonError } from "@/lib/apiHelpers";
 
 export async function GET(request: NextRequest) {
+  // Hors du try : interrompt le prérendu avant la lecture des headers
+  await connection();
+
   try {
     const identity = await authPort.resolveIdentity(request);
     if (!identity) {
@@ -25,6 +29,7 @@ export async function GET(request: NextRequest) {
         };
       }
     } catch (profileError) {
+      unstable_rethrow(profileError);
       console.error("Erreur récupération profil:", profileError);
     }
 
@@ -33,6 +38,7 @@ export async function GET(request: NextRequest) {
       profile,
     });
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Erreur GET /api/auth/user:", error);
     return jsonError(error);
   }
