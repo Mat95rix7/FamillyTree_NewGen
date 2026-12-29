@@ -1,73 +1,32 @@
 "use client";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import {
-  UserIcon,
-  UsersIcon,
-  CheckCircleIcon,
-} from "@heroicons/react/24/solid";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { CheckCircle as CheckCircleIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { apiFetch, readApiError } from "@/lib/FetchAPI";
 import { getAge } from "@/lib/utils";
-import type { Id, Personne } from "@/types";
+import type { Personne } from "@/types";
+import IdentityFields from "@/components/person-form/IdentityFields";
+import RelationFields from "@/components/person-form/RelationFields";
+import {
+  buildPersonIndex,
+  getConjointOptions,
+  getParentOptions,
+  toIdString,
+} from "@/components/person-form/personFormOptions";
 
 interface PersonFormProps {
   initialData?: Personne | null;
   mode?: "add" | "edit";
   onSuccess?: (() => void) | null;
-}
-
-const MIN_PARENT_AGE = 20;
-const MIN_AGE_DIFFERENCE = 15;
-
-const toIdString = (id: Id | null | undefined): string | null =>
-  id == null ? null : String(id);
-
-function buildPersonIndex(personnes: Personne[]): Map<string, Personne> {
-  const index = new Map<string, Personne>();
-  for (const personne of personnes) {
-    if (personne.id != null) index.set(String(personne.id), personne);
-  }
-  return index;
-}
-
-/**
- * Vrai si `personId` est un descendant de `ancestorId`
- * (parcours itératif + Set pour éviter les boucles infinies).
- */
-function isDescendantOf(
-  personId: Id | null | undefined,
-  ancestorId: Id | null | undefined,
-  index: Map<string, Personne>
-): boolean {
-  if (personId == null || ancestorId == null) return false;
-
-  const target = String(ancestorId);
-  const visited = new Set<string>();
-  const stack: string[] = [String(personId)];
-
-  while (stack.length > 0) {
-    const currentId = stack.pop()!;
-    if (visited.has(currentId)) continue;
-    visited.add(currentId);
-
-    const person = index.get(currentId);
-    if (!person) continue;
-
-    for (const parentId of [person.fatherId, person.motherId]) {
-      if (parentId == null) continue;
-      const parentKey = String(parentId);
-      if (parentKey === target) return true;
-      if (!visited.has(parentKey)) stack.push(parentKey);
-    }
-  }
-
-  return false;
+  /** Liste préchargée côté serveur pour éviter un aller-retour API. */
+  personnes?: Personne[] | null;
 }
 
 export default function PersonForm({
   initialData = null,
   mode = "add",
   onSuccess = null,
+  personnes: initialPersonnes = null,
 }: PersonFormProps) {
   const [first_name, setFirstName] = useState("");
   const [last_name, setLastName] = useState("");
@@ -80,10 +39,14 @@ export default function PersonForm({
   const [photo, setPhoto] = useState<File | null>(null);
   const [notes, setNotes] = useState("");
   const [date_deces, setDateDeces] = useState("");
-  const [personnes, setPersonnes] = useState<Personne[]>([]);
-  const [personsLoaded, setPersonsLoaded] = useState(false);
+  const [personnes, setPersonnes] = useState<Personne[]>(
+    initialPersonnes ?? []
+  );
+  const [personsLoaded, setPersonsLoaded] = useState(Boolean(initialPersonnes));
   const [showDateDeces, setShowDateDeces] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
 
   // Initialiser le formulaire avec les données existantes
@@ -108,8 +71,9 @@ export default function PersonForm({
     }
   }, [initialData, mode]);
 
-  // Charger la liste des personnes
+  // Charger la liste des personnes (sauf si fournie par le serveur)
   useEffect(() => {
+    if (initialPersonnes) return;
     let cancelled = false;
     apiFetch("/personnes")
       .then(async (res) => {
@@ -128,79 +92,23 @@ export default function PersonForm({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialPersonnes]);
 
   const personnesById = useMemo(() => buildPersonIndex(personnes), [personnes]);
   const currentPersonId = initialData?.id ?? null;
   const currentAge = getAge(birth_date) ?? 0;
 
-  // Pères et mères potentiels (logique partagée, calculée une seule fois)
-  const { fatherOptions, motherOptions } = useMemo(() => {
-    const filterParent = (targetGender: "Homme" | "Femme"): Personne[] =>
-      personnes.filter((p) => {
-        if (p.gender !== targetGender) return false;
-        if (
-          currentPersonId != null &&
-          String(p.id) === String(currentPersonId)
-        ) {
-          return false;
-        }
+  const { fatherOptions, motherOptions } = useMemo(
+    () =>
+      getParentOptions(personnes, personnesById, currentPersonId, currentAge),
+    [personnes, personnesById, currentPersonId, currentAge]
+  );
 
-        const age = getAge(p.birth_date) ?? 0;
-        if (age < MIN_PARENT_AGE) return false;
-        if (currentAge > 0 && age - currentAge < MIN_AGE_DIFFERENCE) {
-          return false;
-        }
-
-        // Ne peut pas être un descendant de la personne actuelle (cycle)
-        if (
-          currentPersonId != null &&
-          isDescendantOf(p.id, currentPersonId, personnesById)
-        ) {
-          return false;
-        }
-
-        return true;
-      });
-
-    return {
-      fatherOptions: filterParent("Homme"),
-      motherOptions: filterParent("Femme"),
-    };
-  }, [personnes, personnesById, currentPersonId, currentAge]);
-
-  // Conjoints potentiels
-  const conjointOptions = useMemo(() => {
-    if (!gender) return [];
-    const targetGender = gender === "Homme" ? "Femme" : "Homme";
-    const currentIdString =
-      currentPersonId != null ? String(currentPersonId) : null;
-
-    return personnes.filter((p) => {
-      if (p.gender !== targetGender) return false;
-      if (currentIdString != null && String(p.id) === currentIdString) {
-        return false;
-      }
-
-      const age = getAge(p.birth_date) ?? 0;
-      if (age < MIN_PARENT_AGE) return false;
-
-      if (currentIdString != null) {
-        if (isDescendantOf(p.id, currentPersonId, personnesById)) return false;
-        if (isDescendantOf(currentPersonId, p.id, personnesById)) return false;
-      }
-
-      // Ne peut pas déjà avoir un conjoint (sauf s'il est déjà lié à cette personne)
-      if (
-        p.conjointId != null &&
-        String(p.conjointId) !== currentIdString
-      ) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [personnes, personnesById, gender, currentPersonId]);
+  const conjointOptions = useMemo(
+    () =>
+      getConjointOptions(personnes, personnesById, gender, currentPersonId),
+    [personnes, personnesById, gender, currentPersonId]
+  );
 
   const fatherIds = useMemo(
     () => new Set(fatherOptions.map((p) => String(p.id))),
@@ -236,6 +144,7 @@ export default function PersonForm({
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
+    setSubmitError("");
 
     try {
       const formData = new FormData();
@@ -267,6 +176,7 @@ export default function PersonForm({
           onSuccess();
         } else {
           router.push("/personnes");
+          router.refresh();
         }
       } else {
         throw new Error(await readApiError(response));
@@ -275,13 +185,14 @@ export default function PersonForm({
       console.error("Erreur lors de la sauvegarde:", error);
       const actionLabel = mode === "edit" ? "la modification" : "l'ajout";
       const details = error instanceof Error ? ` : ${error.message}` : "";
-      alert(`Erreur lors de ${actionLabel}${details}`);
+      setSubmitError(`Erreur lors de ${actionLabel}${details}`);
     } finally {
       setLoading(false);
     }
   };
 
   const resetForm = () => {
+    formRef.current?.reset();
     setFirstName("");
     setLastName("");
     setGender("");
@@ -294,13 +205,16 @@ export default function PersonForm({
     setNotes("");
     setDateDeces("");
     setShowDateDeces(false);
+    setSubmitError("");
   };
-
-  const relationLabel = gender === "Homme" ? "femme" : "homme";
 
   return (
     <div className="max-w-2xl mx-auto mt-10 bg-surface-alt rounded-xl shadow-lg p-8">
-      <form onSubmit={handleSubmit} encType="multipart/form-data">
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        encType="multipart/form-data"
+      >
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-brand-300 mb-2">
             {mode === "edit"
@@ -309,217 +223,60 @@ export default function PersonForm({
           </h2>
         </div>
 
-        <h4 className="text-xl font-bold text-brand-300 mb-4 flex items-center gap-2">
-          <UserIcon className="w-6 h-6 text-brand" />
-          Identité
-        </h4>
+        <IdentityFields
+          firstName={first_name}
+          lastName={last_name}
+          birthDate={birth_date}
+          birthPlace={birth_place}
+          gender={gender}
+          onFirstNameChange={setFirstName}
+          onLastNameChange={setLastName}
+          onBirthDateChange={setBirthDate}
+          onBirthPlaceChange={setBirthPlace}
+          onGenderChange={setGender}
+          onPhotoChange={setPhoto}
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className="block text-brand-300 font-semibold mb-1">
-              Nom
-            </label>
-            <input
-              type="text"
-              value={last_name}
-              onChange={(e) => setLastName(e.target.value)}
-              required
-              className="w-full p-2 rounded bg-surface border border-brand text-white focus:outline-none focus:ring-2 focus:ring-brand"
-            />
-          </div>
-          <div>
-            <label className="block text-brand-300 font-semibold mb-1">
-              Prénom
-            </label>
-            <input
-              type="text"
-              value={first_name}
-              onChange={(e) => setFirstName(e.target.value)}
-              required
-              className="w-full p-2 rounded bg-surface border border-brand text-white focus:outline-none focus:ring-2 focus:ring-brand"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className="block text-brand-300 font-semibold mb-1">
-              Date de naissance
-            </label>
-            <input
-              type="date"
-              value={birth_date}
-              onChange={(e) => setBirthDate(e.target.value)}
-              required
-              className="w-full p-2 rounded bg-surface border border-brand text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-brand-300 font-semibold mb-1">
-              Lieu de naissance
-            </label>
-            <input
-              type="text"
-              value={birth_place}
-              onChange={(e) => setBirthPlace(e.target.value)}
-              className="w-full p-2 rounded bg-surface border border-brand text-white"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className="block text-brand-300 font-semibold mb-1">
-              Sexe
-            </label>
-            <select
-              value={gender}
-              onChange={(e) => setGender(e.target.value)}
-              required
-              className="w-full p-2 rounded bg-surface border border-brand text-white"
-            >
-              <option value="">--Choisir--</option>
-              <option value="Homme">Homme</option>
-              <option value="Femme">Femme</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-brand-300 font-semibold mb-1">
-              Photo
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-              className="w-full p-2 rounded bg-surface border border-brand text-white"
-            />
-          </div>
-        </div>
-
-        <hr className="my-6 border-brand-700" />
-
-        <h4 className="text-xl font-bold text-brand-300 mb-4 flex items-center gap-2">
-          <UsersIcon className="w-6 h-6 text-brand" />
-          Famille et relations
-        </h4>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className="block text-brand-300 font-semibold mb-1">
-              Père
-            </label>
-            <select
-              value={father}
-              onChange={(e) => setFather(e.target.value)}
-              className="w-full p-2 rounded bg-surface border border-brand text-white"
-            >
-              <option value="">--Aucun--</option>
-              {fatherOptions.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.last_name} {p.first_name}
-                </option>
-              ))}
-            </select>
-            {fatherOptions.length === 0 && (
-              <p className="text-fg-muted text-sm mt-1">
-                Aucun père potentiel disponible
-              </p>
-            )}
-          </div>
-          <div>
-            <label className="block text-brand-300 font-semibold mb-1">
-              Mère
-            </label>
-            <select
-              value={mother}
-              onChange={(e) => setMother(e.target.value)}
-              className="w-full p-2 rounded bg-surface border border-brand text-white"
-            >
-              <option value="">--Aucune--</option>
-              {motherOptions.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.last_name} {p.first_name}
-                </option>
-              ))}
-            </select>
-            {motherOptions.length === 0 && (
-              <p className="text-fg-muted text-sm mt-1">
-                Aucune mère potentielle disponible
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className="block text-brand-300 font-semibold mb-1">
-              Conjoint
-            </label>
-            <select
-              value={conjoint}
-              onChange={(e) => setConjoint(e.target.value)}
-              disabled={!gender}
-              className={`w-full p-2 rounded bg-surface border border-brand text-white ${
-                !gender ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-            >
-              <option value="">--Aucun--</option>
-              {conjointOptions.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.last_name} {p.first_name}
-                </option>
-              ))}
-            </select>
-            {gender && conjointOptions.length === 0 && (
-              <p className="text-fg-muted text-sm mt-1">
-                Aucun {relationLabel} disponible
-              </p>
-            )}
-            {!gender && (
-              <p className="text-fg-muted text-sm mt-1">
-                Veuillez d&apos;abord sélectionner le sexe
-              </p>
-            )}
-          </div>
-          <div>
-            {!showDateDeces ? (
-              <div>
-                <label className="block text-brand-300 font-semibold mb-1">
-                  +
-                </label>
-                <div
-                  onClick={() => setShowDateDeces(true)}
-                  className="text-brand font-bold text-lg px-2 py-1 rounded hover:bg-brand-900/30 transition text-center cursor-pointer"
-                >
-                  Plus
-                </div>
-              </div>
-            ) : (
-              <div>
-                <label className="block text-brand-300 font-semibold mb-1">
-                  Date de décès
-                </label>
-                <input
-                  type="date"
-                  value={date_deces}
-                  onChange={(e) => setDateDeces(e.target.value)}
-                  className="w-full p-2 rounded bg-surface border border-brand text-white"
-                />
-              </div>
-            )}
-          </div>
-        </div>
+        <RelationFields
+          gender={gender}
+          father={father}
+          mother={mother}
+          conjoint={conjoint}
+          dateDeces={date_deces}
+          showDateDeces={showDateDeces}
+          fatherOptions={fatherOptions}
+          motherOptions={motherOptions}
+          conjointOptions={conjointOptions}
+          onFatherChange={setFather}
+          onMotherChange={setMother}
+          onConjointChange={setConjoint}
+          onDateDecesChange={setDateDeces}
+          onShowDateDeces={() => setShowDateDeces(true)}
+        />
 
         <div className="mb-4">
-          <label className="block text-brand-300 font-semibold mb-1">
+          <label
+            htmlFor="notes"
+            className="block text-brand-300 font-semibold mb-1"
+          >
             Notes
           </label>
           <textarea
+            id="notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="w-full p-2 rounded bg-surface border border-brand text-white min-h-[80px] resize-vertical"
           />
         </div>
+
+        {submitError && (
+          <div
+            role="alert"
+            className="mb-4 rounded-lg border border-danger-400/50 bg-danger-400/10 px-4 py-3 text-center text-sm font-semibold text-danger-400"
+          >
+            {submitError}
+          </div>
+        )}
 
         <div className="mt-6 flex justify-center gap-4">
           <button
@@ -527,7 +284,7 @@ export default function PersonForm({
             disabled={loading}
             className="bg-gradient-to-r from-success-400 to-brand text-fg-inverse font-bold py-2 px-8 rounded shadow-md hover:scale-105 hover:shadow-success-400 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <CheckCircleIcon className="w-5 h-5 text-success-700" />
+            <CheckCircleIcon className="w-5 h-5 text-success-700" aria-hidden />
             {loading ? "Enregistrement..." : "Enregistrer"}
           </button>
 

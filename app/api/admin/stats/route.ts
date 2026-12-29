@@ -1,19 +1,16 @@
-import { connection, NextResponse, type NextRequest } from "next/server";
-import { unstable_rethrow } from "next/navigation";
+import { connection, NextResponse } from "next/server";
 import { requireAdmin } from "@/application/authService";
-import { adminStatsRepo } from "@/infrastructure";
-import { jsonError } from "@/lib/apiHelpers";
+import { getAdminStats } from "@/application/adminStatsService";
+import { handleRouteError } from "@/lib/apiHelpers";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   await connection();
 
   try {
-    await requireAdmin(request);
-    const stats = await adminStatsRepo.getStats();
+    await requireAdmin();
+    const stats = await getAdminStats();
     return NextResponse.json(stats);
   } catch (error) {
-    unstable_rethrow(error);
-    console.error("Erreur /api/admin/stats:", error);
-    return jsonError(error);
+    return handleRouteError("Erreur GET /api/admin/stats:", error);
   }
 }

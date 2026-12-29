@@ -1,41 +1,29 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Accès non autorisé",
+  robots: { index: false, follow: false },
+};
 
 export default function UnAuthorized() {
   return (
-    <div className="flex flex-col items-center justify-center h-screen dark-bg-animated">
-      <motion.div
-        initial={{ opacity: 0, y: -50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="text-center"
-      >
-        <h1 className="text-9xl font-extrabold text-neutral-800 mb-4">401</h1>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4, duration: 0.8 }}
-          className="text-2xl text-white"
-        >
+    <div className="flex flex-1 flex-col items-center justify-center px-4 py-24 dark-bg-animated">
+      <div className="text-center animate-in fade-in slide-in-from-top-8 duration-700 fill-mode-both motion-reduce:animate-none">
+        <h1 className="text-9xl font-extrabold text-brand-300 mb-4">401</h1>
+        <p className="text-2xl text-white animate-in fade-in duration-700 delay-300 fill-mode-both motion-reduce:animate-none">
           Oups ! Vous n&apos;êtes pas autorisé à accéder à cette page.
-        </motion.p>
-      </motion.div>
+        </p>
+      </div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8, duration: 0.8 }}
-        className="mt-6"
-      >
+      <div className="mt-6 animate-in fade-in duration-700 delay-500 fill-mode-both motion-reduce:animate-none">
         <Link
           href="/"
-          className="px-6 py-3 !text-fg-inverse bg-gradient-to-r from-brand to-info-400 rounded-lg shadow-lg hover:bg-gold-500 transition"
+          className="inline-block px-6 py-3 !text-fg-inverse bg-gradient-to-r from-brand to-info-400 rounded-lg shadow-lg hover:bg-gold-500 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Retour à l&apos;accueil
         </Link>
-      </motion.div>
+      </div>
     </div>
   );
 }

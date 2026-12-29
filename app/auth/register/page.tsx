@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import RegisterForm from "@/components/RegisterForm";
+
+export const metadata: Metadata = {
+  title: "Inscription",
+  description: "Créez un compte pour gérer votre généalogie familiale.",
+};
 
 const RegisterPage = () => {
   return (

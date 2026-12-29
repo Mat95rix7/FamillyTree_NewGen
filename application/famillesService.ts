@@ -1,6 +1,9 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { familleRepo } from "@/infrastructure";
 import { getAge } from "@/lib/utils";
 import { HttpError } from "@/lib/apiHelpers";
+import { CACHE_TAGS } from "@/lib/cacheTags";
 import type { FamilleData, Personne } from "@/types";
 
 function withAge(personne: Personne | null | undefined): Personne | null {
@@ -12,6 +15,10 @@ function withAge(personne: Personne | null | undefined): Personne | null {
 }
 
 export async function getHommesMaries(): Promise<Personne[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.familles, CACHE_TAGS.personnes);
+
   const hommes = await familleRepo.findHommesMaries();
   return hommes.map((homme) => ({
     ...homme,
@@ -22,6 +29,10 @@ export async function getHommesMaries(): Promise<Personne[]> {
 export async function getFamilleByHommeMarie(
   pereId: string
 ): Promise<FamilleData> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.familles, CACHE_TAGS.personnes);
+
   const found = await familleRepo.findHommeMarieWithConjoint(pereId);
   if (!found) {
     throw new HttpError(404, "Homme marié non trouvé");

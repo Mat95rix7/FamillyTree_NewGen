@@ -1,6 +1,6 @@
 export const authInputClass = (hasError = false): string =>
-  `w-full mb-3 p-4 text-lg border text-neutral-500 rounded-md ${
-    hasError ? "border-danger-500" : "border-neutral-300"
+  `w-full mb-3 p-4 text-lg rounded-md bg-surface-raised text-white placeholder:text-fg-muted border focus:outline-none focus:ring-2 focus:ring-brand ${
+    hasError ? "border-danger-500" : "border-border-strong"
   }`;
 
 export const AUTH_SUBMIT_CLASS =

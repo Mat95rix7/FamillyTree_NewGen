@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { LoginForm } from "@/components/LoginForm";
+
+export const metadata: Metadata = {
+  title: "Connexion",
+  description: "Connectez-vous à votre espace My Genealogy.",
+};
 
 const LoginPage = () => {
   return (

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
 import { getPhotoUrl, formatDateFR } from "@/lib/utils";
 import type { FamilleData, Personne } from "@/types";
+import PhotoImage from "./PhotoImage";
 
 interface FamilyMemberProps {
   role: string;
@@ -20,6 +20,7 @@ function FamilyMember({ role, personne, link, small = false, ordre = 0 }: Family
     ? "border-warning-500"
     : "border-brand-700";
   const birth = personne ? formatDateFR(personne.birth_date, "short") : "";
+  const photoSrc = getPhotoUrl(personne?.photo);
 
   const card = (
     <div
@@ -27,12 +28,12 @@ function FamilyMember({ role, personne, link, small = false, ordre = 0 }: Family
     >
       <div className="text-brand text-sm mb-1 text-center">{role}</div>
 
-      <Image
-        src={getPhotoUrl(personne?.photo)}
+      <PhotoImage
+        src={photoSrc}
         alt={personne ? `Photo de ${personne.first_name}` : `Photo par défaut pour ${role}`}
         width={imageSize}
         height={imageSize}
-        loading="eager"
+        pixelSize={imageSize}
         style={{ width: imageSize, height: imageSize, objectFit: "cover" }}
         className={`rounded-full border-4 border-brand mb-2 shadow transition-transform duration-500 group-hover:rotate-3 group-hover:scale-110 ${
           personne ? "" : "bg-surface-raised"

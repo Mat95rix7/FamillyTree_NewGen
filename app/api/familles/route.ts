@@ -1,19 +1,16 @@
-import { connection, NextResponse, type NextRequest } from "next/server";
-import { unstable_rethrow } from "next/navigation";
+import { connection, NextResponse } from "next/server";
 import { getHommesMaries } from "@/application/famillesService";
 import { requireActiveUser } from "@/application/authService";
-import { jsonError } from "@/lib/apiHelpers";
+import { handleRouteError } from "@/lib/apiHelpers";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   await connection();
 
   try {
-    await requireActiveUser(request);
+    await requireActiveUser();
     const hommes = await getHommesMaries();
     return NextResponse.json(hommes);
   } catch (error) {
-    unstable_rethrow(error);
-    console.error("Erreur GET /api/familles:", error);
-    return jsonError(error);
+    return handleRouteError("Erreur GET /api/familles:", error);
   }
 }

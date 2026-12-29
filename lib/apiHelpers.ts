@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 
 /** Erreur HTTP portant un code de statut (utilisable dans les services et routes). */
@@ -67,8 +68,46 @@ export function jsonError(error: unknown, status = 500): NextResponse {
   if (isNextInternalError(error)) {
     throw error;
   }
+  // Seules les erreurs métier explicites exposent leur message.
+  // Les erreurs internes (Supabase, ImageKit, réseau…) ne doivent pas fuiter.
+  if (error instanceof HttpError) {
+    return NextResponse.json(
+      { error: error.message },
+      { status: error.status }
+    );
+  }
+  const isClientError =
+    error !== null &&
+    typeof error === "object" &&
+    "status" in error &&
+    typeof (error as { status?: unknown }).status === "number" &&
+    (error as { status: number }).status >= 400 &&
+    (error as { status: number }).status < 500;
+  if (isClientError) {
+    return NextResponse.json(
+      { error: getErrorMessage(error, "Requête invalide") },
+      { status: getErrorStatus(error, 400) }
+    );
+  }
   return NextResponse.json(
-    { error: getErrorMessage(error) },
-    { status: getErrorStatus(error, status) }
+    { error: "Une erreur interne est survenue. Veuillez réessayer." },
+    { status }
   );
+}
+
+/**
+ * Gère une erreur dans un Route Handler :
+ * - laisse passer les erreurs internes Next.js (redirect, notFound, prerender) ;
+ * - ne journalise que les erreurs inattendues (pas les `HttpError` métier) ;
+ * - renvoie une réponse JSON sans fuite d'information.
+ */
+export function handleRouteError(
+  context: string,
+  error: unknown
+): NextResponse {
+  unstable_rethrow(error);
+  if (!(error instanceof HttpError)) {
+    console.error(context, error);
+  }
+  return jsonError(error);
 }

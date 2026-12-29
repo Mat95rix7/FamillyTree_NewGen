@@ -1,6 +1,8 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
 import OfflineBanner from "@/components/OfflineBanner";
@@ -12,15 +14,17 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "My Genealogy",
-  description: "Created By Mat95rix7",
+  title: {
+    default: "My Genealogy",
+    template: "%s | My Genealogy",
+  },
+  description:
+    "Gère et explore ta généalogie familiale : personnes, familles et arbres généalogiques.",
+  keywords: ["généalogie", "arbre généalogique", "famille", "My Genealogy"],
   applicationName: "My Genealogy",
+  authors: [{ name: "Mat95rix7" }],
+  creator: "Mat95rix7",
   appleWebApp: {
     capable: true,
     title: "Généalogie",
@@ -70,9 +74,13 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="fr">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${geistSans.variable} antialiased`}>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-white focus:shadow-lg"
+        >
+          Aller au contenu principal
+        </a>
         <PwaRegister />
         <OfflineBanner />
         <AuthProvider>
@@ -83,8 +91,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
           >
             <Navbar />
           </Suspense>
-          {children}
+          <main id="main" className="flex-1 flex flex-col">
+            {children}
+          </main>
         </AuthProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

@@ -55,10 +55,10 @@ export function LoginForm() {
 
     setIsLoading(true);
     try {
-      const success = await login(email, password);
+      const result = await login(email, password);
 
-      if (!success) {
-        setErrorAuth("Identifiants invalides");
+      if (!result.success) {
+        setErrorAuth(result.error || "Identifiants invalides");
         return;
       }
 
@@ -68,9 +68,8 @@ export function LoginForm() {
         router.push("/");
       }, 2000);
     } catch (error) {
-      setErrorAuth(
-        (error as { code?: string })?.code || "Une erreur est survenue"
-      );
+      console.error("Connexion échouée :", error);
+      setErrorAuth("Une erreur est survenue");
     } finally {
       setIsLoading(false);
     }
@@ -83,31 +82,53 @@ export function LoginForm() {
       </h1>
       <form onSubmit={handleSubmit} className="flex flex-col w-full max-w-xs">
         <div className="mb-3">
+          <label htmlFor="login-email" className="sr-only">
+            Adresse email
+          </label>
           <input
+            id="login-email"
+            name="email"
             className={authInputClass(Boolean(emailError))}
             type="email"
+            autoComplete="email"
             placeholder="Adresse email"
             value={email}
             onChange={handleEmailChange}
+            aria-invalid={Boolean(emailError)}
+            aria-describedby={emailError ? "login-email-error" : undefined}
             required
           />
           {emailError && (
-            <p className="mt-3 text-center text-sm text-gold-500">
+            <p
+              id="login-email-error"
+              role="alert"
+              className="mt-3 text-center text-sm text-gold-500"
+            >
               {emailError}
             </p>
           )}
         </div>
 
+        <label htmlFor="login-password" className="sr-only">
+          Mot de passe
+        </label>
         <input
+          id="login-password"
+          name="password"
           className={authInputClass()}
           type="password"
+          autoComplete="current-password"
           placeholder="Mot de passe"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
 
-        {errorAuth && <p className={AUTH_ERROR_CLASS}>{errorAuth}</p>}
+        {errorAuth && (
+          <p role="alert" className={AUTH_ERROR_CLASS}>
+            {errorAuth}
+          </p>
+        )}
 
         <button
           type="submit"

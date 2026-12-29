@@ -104,51 +104,92 @@ const RegisterForm = () => {
         Inscription
       </h1>
       <form onSubmit={handleSubmit} className="flex flex-col w-full max-w-xs">
+        <label htmlFor="register-username" className="sr-only">
+          Nom d&apos;utilisateur
+        </label>
         <input
+          id="register-username"
           className={authInputClass(Boolean(errors.username))}
           type="text"
+          autoComplete="username"
           placeholder="Nom d'utilisateur"
           name="username"
           value={formData.username}
           onChange={handleChange}
+          aria-invalid={Boolean(errors.username)}
+          aria-describedby={
+            errors.username ? "register-username-error" : undefined
+          }
           required
         />
         {errors.username && (
-          <p className="mb-3 text-center text-sm text-gold-500">
+          <p
+            id="register-username-error"
+            role="alert"
+            className="mb-3 text-center text-sm text-gold-500"
+          >
             {errors.username}
           </p>
         )}
+        <label htmlFor="register-email" className="sr-only">
+          Email
+        </label>
         <input
+          id="register-email"
           className={authInputClass(Boolean(errors.email))}
           type="email"
+          autoComplete="email"
           name="email"
           placeholder="Email"
           value={formData.email}
           onChange={handleChange}
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? "register-email-error" : undefined}
           required
         />
         {errors.email && (
-          <p className="mb-3 text-center text-sm text-gold-500">
+          <p
+            id="register-email-error"
+            role="alert"
+            className="mb-3 text-center text-sm text-gold-500"
+          >
             {errors.email}
           </p>
         )}
 
+        <label htmlFor="register-password" className="sr-only">
+          Mot de passe
+        </label>
         <input
+          id="register-password"
           className={authInputClass(Boolean(errors.password))}
           type="password"
+          autoComplete="new-password"
           name="password"
           placeholder="Mot de passe"
           value={formData.password}
           onChange={handleChange}
+          aria-invalid={Boolean(errors.password)}
+          aria-describedby={
+            errors.password ? "register-password-error" : undefined
+          }
           required
         />
         {errors.password && (
-          <p className="mb-3 text-center text-sm text-gold-500">
+          <p
+            id="register-password-error"
+            role="alert"
+            className="mb-3 text-center text-sm text-gold-500"
+          >
             {errors.password}
           </p>
         )}
 
-        {errorAuth && <p className={AUTH_ERROR_CLASS}>{errorAuth}</p>}
+        {errorAuth && (
+          <p role="alert" className={AUTH_ERROR_CLASS}>
+            {errorAuth}
+          </p>
+        )}
 
         <button type="submit" disabled={isLoading} className={AUTH_SUBMIT_CLASS}>
           {isLoading ? "Inscription..." : "Inscription"}

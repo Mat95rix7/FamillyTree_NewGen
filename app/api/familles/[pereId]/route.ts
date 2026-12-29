@@ -1,16 +1,17 @@
 // app/api/familles/[pereId]/route.ts
-import { NextResponse, type NextRequest } from "next/server";
+import { connection, NextResponse, type NextRequest } from "next/server";
 import { getFamilleByHommeMarie } from "@/application/famillesService";
 import { requireActiveUser } from "@/application/authService";
-import { HttpError, jsonError } from "@/lib/apiHelpers";
+import { handleRouteError, HttpError } from "@/lib/apiHelpers";
 
 interface RouteContext {
   params: Promise<{ pereId: string }>;
 }
 
-export async function GET(request: NextRequest, { params }: RouteContext) {
+export async function GET(_request: NextRequest, { params }: RouteContext) {
+  await connection();
   try {
-    await requireActiveUser(request);
+    await requireActiveUser();
 
     const { pereId } = await params;
     if (!pereId) {
@@ -20,6 +21,6 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     const data = await getFamilleByHommeMarie(pereId);
     return NextResponse.json(data);
   } catch (error) {
-    return jsonError(error);
+    return handleRouteError("Erreur GET /api/familles/[pereId]:", error);
   }
 }

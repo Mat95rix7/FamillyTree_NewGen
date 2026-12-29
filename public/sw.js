@@ -1,6 +1,6 @@
 /* Service Worker de l'application My Genealogy (PWA) */
 
-const SW_VERSION = "v1";
+const SW_VERSION = "v2";
 const CACHE_PREFIX = "genealogy-";
 const STATIC_CACHE = `${CACHE_PREFIX}static-${SW_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${SW_VERSION}`;
@@ -15,6 +15,8 @@ const IS_DEV = new URL(self.location.href).searchParams.get("dev") === "1";
 const PRECACHE_URLS = [
   OFFLINE_URL,
   "/manifest.webmanifest",
+  "/arbre.png",
+  "/default.png",
   "/icons/icon-192x192.png",
   "/icons/icon-512x512.png",
   "/icons/icon-maskable-192x192.png",

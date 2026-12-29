@@ -15,13 +15,18 @@ export interface RegisterResult {
   error?: string;
 }
 
+export interface LoginResult {
+  success: boolean;
+  error?: string;
+}
+
 export interface AuthContextValue {
   isConnected: boolean;
   role: UserRole;
   username: string | null;
   isActive: boolean | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<LoginResult>;
   register: (
     email: string,
     password: string,
@@ -33,6 +38,7 @@ export interface AuthContextValue {
 
 interface AuthUserResponse {
   user?: {
+    id?: string | null;
     email?: string | null;
   } | null;
   profile?: {
@@ -73,6 +79,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsActive(null);
   }, []);
 
+  const applyAuthData = useCallback((data: AuthUserResponse): void => {
+    if (data?.user) {
+      setIsConnected(true);
+      setRole(data.profile?.role === "admin" ? "admin" : "user");
+      setUsername(
+        data.profile?.username || data.user.email?.split("@")[0] || null
+      );
+      setIsActive(data.profile?.isActive ?? false);
+    } else {
+      resetAuthState();
+    }
+  }, [resetAuthState]);
+
   const loadUserProfile = useCallback(
     async (signal?: AbortSignal): Promise<void> => {
       try {
@@ -87,19 +106,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         const data: AuthUserResponse = await res.json();
         if (signal?.aborted) return;
-
-        if (data?.user) {
-          setIsConnected(true);
-          setRole(data.profile?.role === "admin" ? "admin" : "user");
-          setUsername(
-            data.profile?.username ||
-              data.user.email?.split("@")[0] ||
-              null
-          );
-          setIsActive(data.profile?.isActive ?? false);
-        } else {
-          resetAuthState();
-        }
+        applyAuthData(data);
       } catch (err) {
         if (signal?.aborted) return;
         console.error("Erreur récupération profil:", err);
@@ -110,7 +117,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
       }
     },
-    [resetAuthState]
+    [resetAuthState, applyAuthData]
   );
 
   useEffect(() => {
@@ -125,7 +132,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [loadUserProfile]);
 
   const login = useCallback(
-    async (email: string, password: string): Promise<boolean> => {
+    async (email: string, password: string): Promise<LoginResult> => {
       setIsLoading(true);
       try {
         const res = await fetch("/api/auth", {
@@ -133,14 +140,34 @@ export function AuthProvider({ children }: AuthProviderProps) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "login", email, password }),
         });
-        if (!res.ok) return false;
-        await loadUserProfile();
-        return true;
+        if (!res.ok) {
+          const body = (await res
+            .json()
+            .catch(() => ({}))) as AuthErrorResponse;
+          return {
+            success: false,
+            error: body.error ?? body.message ?? "Identifiants invalides",
+          };
+        }
+        const body = (await res
+          .json()
+          .catch(() => ({}))) as AuthUserResponse;
+        if (body.user) {
+          applyAuthData(body);
+        } else {
+          await loadUserProfile();
+        }
+        return { success: true };
+      } catch {
+        return {
+          success: false,
+          error: "Une erreur est survenue. Veuillez réessayer.",
+        };
       } finally {
         setIsLoading(false);
       }
     },
-    [loadUserProfile]
+    [loadUserProfile, applyAuthData]
   );
 
   const register = useCallback(

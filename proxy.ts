@@ -18,17 +18,6 @@ const PUBLIC_ROUTES = new Set([
   "/offline.html",
 ]);
 
-const ROLE_ROUTES: Record<string, string[]> = {
-  admin: ["/"],
-  user: ["/personnes", "/familles"],
-};
-
-function matches(pathname: string, bases: string[]): boolean {
-  return bases.some(
-    (base) => base === "/" || pathname === base || pathname.startsWith(`${base}/`)
-  );
-}
-
 function redirectWithCookies(url: URL, supabaseResponse: NextResponse) {
   const response = NextResponse.redirect(url);
 
@@ -44,10 +33,16 @@ function redirectWithCookies(url: URL, supabaseResponse: NextResponse) {
   return response;
 }
 
+/**
+ * Proxy d'authentification (léger) : vérifie uniquement la session via
+ * `getClaims()` (JWT, sans requête DB) et redirige les visiteurs non connectés.
+ * L'autorisation fine (rôle, compte actif) est faite dans les pages/API
+ * serveur via `requireActiveUser` / `requireAdmin`.
+ */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Fast-path : routes publiques sans appel Auth/DB
+  // Fast-path : routes publiques sans appel Auth
   if (PUBLIC_ROUTES.has(pathname)) {
     return NextResponse.next({ request });
   }
@@ -82,27 +77,12 @@ export async function proxy(request: NextRequest) {
 
   if (!userId) {
     const loginUrl = new URL("/auth/login", request.url);
-    loginUrl.searchParams.set("next", pathname); // optionnel, pratique pour l'UX
+    const search = request.nextUrl.search;
+    const nextPath = `${pathname}${search}`;
+    if (nextPath && nextPath !== "/") {
+      loginUrl.searchParams.set("next", nextPath);
+    }
     return redirectWithCookies(loginUrl, supabaseResponse);
-  }
-
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("role, isActive")
-    .eq("id", userId)
-    .maybeSingle(); // évite l'erreur PGRST116 si profil absent
-
-  if (profileError) {
-    console.error("Erreur profil:", profileError.message);
-    return redirectWithCookies(new URL("/unauthorized", request.url), supabaseResponse);
-  }
-
-  const role = profile?.role;
-  const allowedBases = role ? ROLE_ROUTES[role] : undefined;
-  const allowed = profile?.isActive === true && allowedBases && matches(pathname, allowedBases);
-
-  if (!allowed) {
-    return redirectWithCookies(new URL("/unauthorized", request.url), supabaseResponse);
   }
 
   return supabaseResponse;

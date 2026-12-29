@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { authPort } from "@/infrastructure";
-import { HttpError, jsonError } from "@/lib/apiHelpers";
+import {
+  loginWithEmail,
+  logoutSession,
+  registerWithEmail,
+} from "@/application/authService";
+import { handleRouteError, HttpError } from "@/lib/apiHelpers";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 interface AuthBody {
   action?: string;
@@ -9,47 +14,48 @@ interface AuthBody {
   username?: string;
 }
 
+const AUTH_RATE_LIMIT = { limit: 10, windowMs: 5 * 60 * 1000 };
+
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as AuthBody | null;
-    const { action, email, password, username } = body ?? {};
+    const body = (await request.json().catch(() => null)) as AuthBody | null;
+    const { action, email = "", password = "", username = "" } = body ?? {};
 
     if (!action) {
-      throw new HttpError(400, "Action is required");
+      throw new HttpError(400, "Action requise");
+    }
+
+    if (action === "login" || action === "register") {
+      const ip = getClientIp(request.headers);
+      const rate = checkRateLimit(`${action}:${ip}`, AUTH_RATE_LIMIT);
+      if (!rate.allowed) {
+        return NextResponse.json(
+          { error: "Trop de tentatives. Veuillez réessayer plus tard." },
+          {
+            status: 429,
+            headers: { "Retry-After": String(rate.retryAfterSeconds) },
+          }
+        );
+      }
     }
 
     if (action === "login") {
-      if (!email || !password) {
-        throw new HttpError(400, "Email et mot de passe requis");
-      }
-
-      const user = await authPort.signInWithPassword(email, password);
-      return NextResponse.json({ success: true, user });
+      const result = await loginWithEmail(email, password);
+      return NextResponse.json(result);
     }
 
     if (action === "register") {
-      if (!email || !password || !username) {
-        throw new HttpError(
-          400,
-          "Email, mot de passe et nom d'utilisateur requis"
-        );
-      }
-
-      const result = await authPort.signUp(email, password, username);
-      return NextResponse.json({
-        success: true,
-        needsEmailConfirmation: result.needsEmailConfirmation,
-      });
+      const result = await registerWithEmail(email, password, username);
+      return NextResponse.json(result);
     }
 
     if (action === "logout") {
-      await authPort.signOut();
-      return NextResponse.json({ success: true });
+      const result = await logoutSession();
+      return NextResponse.json(result);
     }
 
-    throw new HttpError(400, "Invalid action");
+    throw new HttpError(400, "Action invalide");
   } catch (error) {
-    console.error("Erreur POST /api/auth:", error);
-    return jsonError(error);
+    return handleRouteError("Erreur POST /api/auth:", error);
   }
 }

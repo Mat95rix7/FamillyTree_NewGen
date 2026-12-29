@@ -3,33 +3,44 @@ import { supabaseAdmin as supabase } from "@/infrastructure/db/supabase/supabase
 import type { PersonRepo, PersonneWriteInput } from "@/infrastructure/contracts/PersonRepo";
 import type { Id, Personne } from "@/types";
 
+const PERSONNE_LIST_COLUMNS =
+  "id, first_name, last_name, gender, birth_date, birth_place, date_deces, fatherId, motherId, conjointId, notes, photo";
+
+function sanitizeIdForFilter(id: Id): string {
+  return String(id).replace(/[^a-zA-Z0-9_-]/g, "");
+}
+
 export const supabasePersonRepo: PersonRepo = {
   async findAll() {
     const { data, error } = await supabase
       .from("personne")
-      .select(`
-        *,
+      .select(
+        `
+        ${PERSONNE_LIST_COLUMNS},
         father:fatherId (id, first_name, last_name),
         mother:motherId (id, first_name, last_name),
         conjoint:conjointId (id, first_name, last_name)
-      `)
+      `
+      )
       .order("last_name", { ascending: true });
 
     if (error) throw error;
-    return (data ?? []) as Personne[];
+    return (data ?? []) as unknown as Personne[];
   },
 
   async findById(id: Id) {
     const { data, error } = await supabase
       .from("personne")
-      .select(`
-        *,
+      .select(
+        `
+        ${PERSONNE_LIST_COLUMNS},
         father:fatherId (id, first_name, last_name, photo),
         mother:motherId (id, first_name, last_name, photo),
         conjoint:conjointId (id, first_name, last_name, photo),
         children:personne!fatherId (id, first_name, last_name, birth_date),
         children_as_mother:personne!motherId (id, first_name, last_name, birth_date)
-      `)
+      `
+      )
       .eq("id", id)
       .single();
 
@@ -56,27 +67,30 @@ export const supabasePersonRepo: PersonRepo = {
       ...data,
       children,
       children_as_mother: undefined,
-    } as Personne;
+    } as unknown as Personne;
   },
 
   async countChildren(personId: Id) {
-    const [asFather, asMother] = await Promise.all([
-      supabase.from("personne").select("id", { count: "exact", head: true }).eq("fatherId", personId),
-      supabase.from("personne").select("id", { count: "exact", head: true }).eq("motherId", personId),
-    ]);
-    if (asFather.error) throw asFather.error;
-    if (asMother.error) throw asMother.error;
-    return (asFather.count ?? 0) + (asMother.count ?? 0);
+    const safeId = sanitizeIdForFilter(personId);
+    if (!safeId) return 0;
+
+    const { count, error } = await supabase
+      .from("personne")
+      .select("id", { count: "exact", head: true })
+      .or(`fatherId.eq.${safeId},motherId.eq.${safeId}`);
+
+    if (error) throw error;
+    return count ?? 0;
   },
 
   async create(input: PersonneWriteInput) {
     const { data, error } = await supabase
       .from("personne")
       .insert(input)
-      .select()
+      .select(PERSONNE_LIST_COLUMNS)
       .single();
     if (error) throw error;
-    return data as Personne;
+    return data as unknown as Personne;
   },
 
   async update(id: Id, input: Partial<PersonneWriteInput>) {
@@ -84,10 +98,10 @@ export const supabasePersonRepo: PersonRepo = {
       .from("personne")
       .update(input)
       .eq("id", id)
-      .select()
+      .select(PERSONNE_LIST_COLUMNS)
       .single();
     if (error) throw error;
-    return data as Personne;
+    return data as unknown as Personne;
   },
 
   async setConjoint(personId: Id, conjointId: Id | null) {

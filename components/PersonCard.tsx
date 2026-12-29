@@ -1,9 +1,9 @@
 // components/PersonCard.tsx
 import { memo } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { getPhotoUrl } from "@/lib/utils";
 import type { Personne } from "@/types";
+import PhotoImage from "@/components/PhotoImage";
 
 interface PersonCardProps {
   personne: Personne;
@@ -13,16 +13,20 @@ function PersonCard({ personne }: PersonCardProps) {
   const birthYear = personne.birth_date
     ? new Date(personne.birth_date).getFullYear()
     : "Né(e) ?";
+  const photoSrc = getPhotoUrl(personne.photo);
 
   return (
-    <Link href={`/personnes/${personne.id}`} className="block">
+    <Link
+      href={`/personnes/${personne.id}`}
+      className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
       <div className="relative bg-surface rounded-xl px-4 py-6 shadow hover:shadow-lg hover:scale-[1.02] transition cursor-pointer flex items-center gap-8 mx-5 md:mx-0">
-        <Image
-          src={getPhotoUrl(personne.photo)}
+        <PhotoImage
+          src={photoSrc}
           alt={personne.first_name || "Photo de profil"}
           width={80}
           height={80}
-          loading="eager"
+          pixelSize={80}
           className="mt-0! size-20 shrink-0 rounded-full border-2 border-brand-500 bg-surface-raised object-cover"
         />
         <div className="flex-1">
