@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import PersonCard from "@/components/PersonCard";
+import UpcomingBirthdays from "./UpcomingBirthdays";
 import type { Personne } from "@/types";
 
 type SortKey = "last_name" | "first_name" | "gender" | "birth_date";
@@ -155,121 +156,7 @@ export default function PersonnesClient({
         Liste des personnes ({sorted.length})
       </h1>
 
-      {/* Section Anniversaires à venir */}
-      {upcomingBirthdays.length > 0 && (
-        <div className="mb-8 mx-5 md:mx-0">
-          <div className="relative">
-            {/* Décoration de fond */}
-            <div className="absolute inset-0 bg-gradient-to-r from-brand-500/10 via-transparent to-brand-500/10 rounded-xl blur-2xl pointer-events-none" />
-
-            <div className="relative bg-gradient-to-br from-surface via-surface-alt to-surface-deep rounded-xl p-6 shadow-2xl border border-brand-500/30 backdrop-blur-md">
-              {/* Header */}
-              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-brand-500/20">
-                <span className="text-3xl" aria-hidden="true">
-                  🎂
-                </span>
-                <h2 className="text-2xl font-bold bg-gradient-to-r from-brand-300 to-brand-100 bg-clip-text text-transparent">
-                  Anniversaires à venir
-                </h2>
-                <div className="ml-auto text-brand-400 text-sm font-medium px-3 py-1 bg-brand-500/10 rounded-full border border-brand-500/20">
-                  {upcomingBirthdays.length}{" "}
-                  {upcomingBirthdays.length > 1 ? "événements" : "événement"}
-                </div>
-              </div>
-
-              {/* Grid des anniversaires */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {upcomingBirthdays.map((person) => (
-                  <div key={person.id} className="group relative">
-                    {/* Glow effect au survol */}
-                    <div className="absolute -inset-0.5 bg-gradient-to-r from-brand-600 to-info-600 rounded-lg opacity-0 group-hover:opacity-100 blur transition duration-500 group-hover:duration-200" />
-
-                    {/* CARTE — ajout de h-full */}
-                    <div className="relative bg-gradient-to-br from-surface to-surface-alt rounded-lg p-4 border border-brand/20 group-hover:border-brand/60 transition-all duration-300 h-full">
-                      <div className="flex justify-between gap-3">
-                        {/* Info (nom, date, barre progression) */}
-                        <div className="flex-1 min-w-0">
-                          <p className="text-brand-100 font-bold text-sm truncate group-hover:text-brand-200 transition-colors">
-                            {person.first_name} {person.last_name}
-                          </p>
-
-                          <p className="text-brand-400 text-xs mt-2 flex items-center gap-1">
-                            <span aria-hidden="true">📅</span>
-                            {person.birthdayDate.toLocaleDateString("fr-FR", {
-                              day: "numeric",
-                              month: "short",
-                            })}
-                          </p>
-
-                          {/* Barre de progression */}
-                          {person.daysUntilBirthday > 0 && (
-                            <div className="mt-3 pt-3 border-t border-brand-500/10">
-                              <div className="w-full h-1 bg-surface-raised rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-gradient-to-r from-brand-500 to-brand rounded-full"
-                                  style={{
-                                    width: `${Math.max(
-                                      10,
-                                      100 - person.daysUntilBirthday * 3
-                                    )}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* BADGES — modifié en flex-col + h-full */}
-                        <div className="flex justify-between items-center gap-2">
-                          {/* Badge âge */}
-                          <div>
-                            <div className="bg-gradient-to-br from-secondary-600/40 to-secondary-700/40 rounded-lg p-2 border border-secondary-500/50 group-hover:border-secondary-400/80 transition-colors text-center w-full ">
-                              <p className="text-xs text-secondary-400 font-medium">
-                                Âge
-                              </p>
-                              <p className="text-sm font-bold text-secondary-200">
-                                {person.age}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Badge jours */}
-                          {person.daysUntilBirthday === 0 ? (
-                            <div>
-                              <div className="relative">
-                                <div className="absolute inset-0 bg-warning-500/20 rounded-lg blur animate-pulse" />
-                                <div className="relative bg-gradient-to-br from-warning-500/30 to-warning-600/20 rounded-lg p-2 border border-warning-500/40 text-center">
-                                  <p className="text-xs text-warning-400 font-medium">
-                                    Aujourd&apos;hui
-                                  </p>
-                                  <p className="text-sm font-bold text-warning-200">
-                                    <span aria-hidden="true">🎉</span>
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          ) : (
-                            <div>
-                              <div className="bg-gradient-to-br from-brand-600/40 to-brand-700/40 rounded-lg p-2 border border-brand-500/50 group-hover:border-brand-400/80 transition-colors text-center">
-                                <p className="text-xs text-brand-400 font-medium">
-                                  Jours
-                                </p>
-                                <p className="text-sm font-bold text-brand-200">
-                                  {person.daysUntilBirthday}
-                                </p>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <UpcomingBirthdays birthdays={upcomingBirthdays} />
 
       {/* Barre de recherche et bouton */}
       <div className="mb-6">
