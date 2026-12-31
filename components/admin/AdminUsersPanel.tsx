@@ -198,26 +198,26 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
   };
 
   return (
-    <div className="px-4 py-6 sm:px-0">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-lg font-medium text-brand-800">
+    <div className="py-2 sm:py-4">
+      <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h2 className="text-lg sm:text-xl font-semibold text-brand-800">
           Gestion des utilisateurs
         </h2>
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-fg-inverse bg-info-600 hover:bg-info-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 focus-visible:ring-offset-2"
+          className="inline-flex w-full sm:w-auto items-center justify-center gap-2 min-h-11 sm:min-h-0 px-4 py-2.5 sm:py-2 border border-transparent text-sm font-semibold rounded-lg text-fg-inverse bg-info-600 hover:bg-info-700 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 focus-visible:ring-offset-2"
         >
-          <Plus className="h-4 w-4 mr-2" aria-hidden />
+          <Plus className="h-4 w-4 shrink-0" aria-hidden />
           Nouvel utilisateur
         </button>
       </div>
 
       {/* Barre de recherche */}
-      <div className="mb-4">
+      <div className="mb-4 sm:mb-6 rounded-lg border border-border-subtle bg-surface/60 p-3 sm:p-4 shadow-sm backdrop-blur-sm">
         <div className="relative">
           <Search
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-fg-muted"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-fg-muted"
             aria-hidden
           />
           <input
@@ -230,122 +230,146 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="pl-10 pr-4 py-2 w-full border border-border-strong rounded-lg bg-surface-raised text-foreground placeholder:text-fg-muted focus:ring-2 focus:ring-info-600 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-base sm:text-sm border border-border-strong rounded-lg bg-surface-raised text-foreground placeholder:text-fg-muted focus:outline-none focus:ring-2 focus:ring-info-600 focus:border-info-600"
           />
         </div>
       </div>
 
       {usersError && (
-        <div role="alert" className="mb-4 text-center text-danger-700">
+        <div
+          role="alert"
+          className="mb-4 rounded-lg border border-danger-200 bg-danger-100 px-4 py-3 text-center text-sm font-medium text-danger-700"
+        >
           {usersError}
         </div>
       )}
 
-      {/* Table des utilisateurs */}
-      <div className="overflow-hidden sm:rounded-md">
+      {/* Liste des utilisateurs */}
+      <div>
         {usersLoading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-info-600 mx-auto" />
+          <div className="text-center py-10 sm:py-12">
+            <div
+              className="animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-b-2 border-info-600 mx-auto"
+              aria-hidden="true"
+            />
+            <span className="sr-only">Chargement des utilisateurs…</span>
+          </div>
+        ) : sortedUsers.length === 0 ? (
+          <div
+            role="status"
+            className="bg-warning-100 text-warning-800 rounded-lg p-4 text-center"
+          >
+            {searchTerm
+              ? `Aucun utilisateur trouvé pour "${searchTerm}"`
+              : "Aucun utilisateur pour le moment."}
           </div>
         ) : (
-          <ul>
-            {sortedUsers.map((user) => (
-              <li
-                key={user.id}
-                className="card !mx-5 !my-5 !bg-brand-200 shadow-lg rounded-2xl h-full p-6"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div
-                      className={`flex-shrink-0 h-10 w-10 rounded-full flex items-center justify-center ${
-                        user.role === "admin"
-                          ? "bg-secondary-100"
-                          : "bg-surface"
-                      }`}
-                    >
-                      {user.role === "admin" ? (
-                        <Shield className="h-5 w-5 text-secondary-700" aria-hidden />
-                      ) : (
-                        <Users className="h-5 w-5 text-brand-700" aria-hidden />
-                      )}
-                    </div>
-                    <div className="ml-4">
-                      <div className="flex items-center">
-                        <p className="text-xl font-bold text-brand-800">
-                          {user.username}
-                        </p>
-                        {!user.isActive && (
-                          <UserX
-                            className="h-4 w-4 text-danger-700 ml-2"
+          <ul className="flex flex-col gap-3 sm:gap-4">
+            {sortedUsers.map((user) => {
+              const isAdmin = user.role === "admin";
+              return (
+                <li
+                  key={user.id}
+                  className="card m-0 bg-surface text-foreground shadow-md rounded-2xl p-4 sm:p-6"
+                >
+                  <div className="flex flex-col gap-3 min-[430px]:flex-row min-[430px]:items-start min-[430px]:justify-between">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <div
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                          isAdmin ? "bg-secondary-100" : "bg-brand-50"
+                        }`}
+                      >
+                        {isAdmin ? (
+                          <Shield
+                            className="h-5 w-5 text-secondary-700"
+                            aria-hidden
+                          />
+                        ) : (
+                          <Users
+                            className="h-5 w-5 text-brand-700"
                             aria-hidden
                           />
                         )}
                       </div>
-                      <p className="text-sm text-info-800">{user.email}</p>
-                      <div className="flex items-center mt-1">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            user.role === "admin"
-                              ? "bg-secondary-100 text-secondary-700"
-                              : "bg-surface text-brand-800"
-                          }`}
-                        >
-                          {user.role === "admin"
-                            ? "Administrateur"
-                            : "Utilisateur"}
-                        </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <p className="break-words text-base sm:text-xl font-bold text-brand-800 leading-snug">
+                            {user.username}
+                          </p>
+                          {!user.isActive && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-danger-100 px-2 py-0.5 text-[11px] font-semibold text-danger-700">
+                              <UserX
+                                className="h-3.5 w-3.5 shrink-0"
+                                aria-hidden
+                              />
+                              Inactif
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 break-all text-sm text-fg-soft">
+                          {user.email}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              isAdmin
+                                ? "bg-secondary-100 text-secondary-700"
+                                : "bg-brand-50 text-brand-800"
+                            }`}
+                          >
+                            {isAdmin ? "Administrateur" : "Utilisateur"}
+                          </span>
+                        </div>
                       </div>
                     </div>
+                    <div className="flex shrink-0 items-center gap-2 self-end min-[430px]:self-start">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(user)}
+                        aria-label={`Modifier ${user.username}`}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-transparent text-fg-soft hover:bg-surface-hover hover:text-info-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600"
+                      >
+                        <Edit3 className="h-4 w-4" aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteUser(user.id)}
+                        aria-label={`Supprimer ${user.username}`}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-transparent text-fg-soft hover:bg-surface-hover hover:text-danger-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-600"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(user)}
-                      aria-label={`Modifier ${user.username}`}
-                      className="p-2 rounded bg-transparent text-fg-soft hover:bg-surface hover:text-info-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600"
-                    >
-                      <Edit3 className="h-4 w-4" aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteUser(user.id)}
-                      aria-label={`Supprimer ${user.username}`}
-                      className="p-2 rounded bg-transparent text-fg-soft hover:bg-surface hover:text-danger-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-600"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden />
-                    </button>
-                  </div>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
 
       {/* Pagination */}
       {pagination.pages > 1 && (
-        <div className="flex items-center justify-between mt-6">
-          <div className="text-sm text-fg-muted">
+        <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-sm">
+          <button
+            type="button"
+            onClick={() => setCurrentPage((page) => page - 1)}
+            disabled={currentPage === 1}
+            className="px-3 sm:px-4 py-2 rounded-md bg-surface-raised text-foreground hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600"
+          >
+            Précédent
+          </button>
+          <span className="text-fg-muted">
             Page {pagination.currentPage} sur {pagination.pages}
-          </div>
-          <div className="flex space-x-2">
-            <button
-              type="button"
-              onClick={() => setCurrentPage((page) => page - 1)}
-              disabled={currentPage === 1}
-              className="px-3 py-1 border border-border-strong rounded text-sm bg-surface-raised text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 disabled:opacity-50"
-            >
-              Précédent
-            </button>
-            <button
-              type="button"
-              onClick={() => setCurrentPage((page) => page + 1)}
-              disabled={currentPage === pagination.pages}
-              className="px-3 py-1 border border-border-strong rounded text-sm bg-surface-raised text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 disabled:opacity-50"
-            >
-              Suivant
-            </button>
-          </div>
+          </span>
+          <button
+            type="button"
+            onClick={() => setCurrentPage((page) => page + 1)}
+            disabled={currentPage === pagination.pages}
+            className="px-3 sm:px-4 py-2 rounded-md bg-surface-raised text-foreground hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600"
+          >
+            Suivant
+          </button>
         </div>
       )}
 

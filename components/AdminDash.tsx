@@ -13,7 +13,7 @@ interface AdminDashboardProps {
 }
 
 const tabClass = (isActive: boolean) =>
-  `w-1/2 py-4 px-1 border-b-2 bg-transparent font-medium text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 rounded-t ${
+  `w-full min-h-11 flex items-center justify-center gap-2 py-3 px-2 sm:py-4 border-b-2 bg-transparent font-medium text-sm sm:text-base transition-colors rounded-t focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 ${
     isActive
       ? "border-info-700 text-info-700"
       : "border-transparent text-fg-muted hover:bg-surface-hover hover:text-brand-800"
@@ -33,24 +33,32 @@ export default function AdminDashboard({
   }, [router]);
 
   return (
-    <div className="min-h-screen dark-bg-animated">
+    <div className="min-h-screen dark-bg-animated text-foreground">
       {/* En-tête */}
       <header className="bg-surface shadow-sm border-b border-border-subtle">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center py-6">
-            <ShieldCheck className="h-6 w-6 text-danger-700" aria-hidden />
-            <h1 className="text-2xl font-bold text-brand-800 mx-2">Administration</h1>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 py-4 sm:py-6">
+            <ShieldCheck
+              className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-danger-700"
+              aria-hidden
+            />
+            <h1 className="m-0 text-xl sm:text-2xl font-bold text-brand-800">
+              Administration
+            </h1>
           </div>
         </div>
       </header>
 
       {/* Navigation */}
-      <nav aria-label="Sections d'administration" className="bg-surface border-b border-border-subtle">
-        <div className="max-w-7xl mx-auto px-4 my-3 sm:px-6 lg:px-8">
+      <nav
+        aria-label="Sections d'administration"
+        className="bg-surface border-b border-border-subtle"
+      >
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
           <div
             role="tablist"
             aria-label="Sections d'administration"
-            className="flex space-x-8 justify-around"
+            className="grid grid-cols-2 gap-2 sm:gap-4"
           >
             <button
               id="admin-tab-stats"
@@ -62,7 +70,7 @@ export default function AdminDashboard({
               onClick={() => setActiveTab("stats")}
               className={tabClass(activeTab === "stats")}
             >
-              <BarChart3 className="inline h-4 w-4 mr-2" aria-hidden />
+              <BarChart3 className="h-4 w-4 shrink-0" aria-hidden />
               Statistiques
             </button>
             <button
@@ -75,7 +83,7 @@ export default function AdminDashboard({
               onClick={() => setActiveTab("users")}
               className={tabClass(activeTab === "users")}
             >
-              <Users className="inline h-4 w-4 mr-2" aria-hidden />
+              <Users className="h-4 w-4 shrink-0" aria-hidden />
               Utilisateurs
             </button>
           </div>
@@ -83,7 +91,7 @@ export default function AdminDashboard({
       </nav>
 
       {/* Contenu principal */}
-      <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         {activeTab === "stats" ? (
           <div
             id="admin-panel-stats"
