@@ -37,7 +37,7 @@ export default function PersonneDetailContent({
 
   return (
     <div className="container py-8 mx-auto">
-      <div className="max-w-3xl mx-5 md:mx-auto card bg-surface-alt text-white mb-8 shadow-lg border-2 border-brand rounded-2xl">
+      <div className="max-w-3xl mx-5 md:mx-auto card bg-surface-alt text-foreground mb-8 shadow-lg border-2 border-brand rounded-2xl">
         <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8 p-4 md:p-8">
           <div className="flex flex-col items-center justify-center md:w-1/3">
             <div className="relative">
@@ -51,7 +51,7 @@ export default function PersonneDetailContent({
                 className="mt-0! size-52 border-4 border-brand shadow-lg rounded-xl object-cover"
               />
               {personne.age != null && (
-                <div className="absolute top-0 right-0 bg-warning-400 text-fg-inverse font-bold text-xs px-2 py-1 rounded-bl-lg rounded-tr-xl border-2 border-brand md:hidden">
+                <div className="absolute top-0 right-0 bg-warning-400 text-warning-800 font-bold text-xs px-2 py-1 rounded-bl-lg rounded-tr-xl border-2 border-brand md:hidden">
                   {personne.age} ans
                 </div>
               )}
@@ -69,7 +69,7 @@ export default function PersonneDetailContent({
                   {personne.last_name} {personne.first_name}
                 </span>
                 {personne.age != null && (
-                  <span className="hidden md:inline-block bg-gold-600 text-white text-xs font-bold px-2 py-1 rounded">
+                  <span className="hidden md:inline-block bg-gold-600 text-fg-inverse text-xs font-bold px-2 py-1 rounded">
                     {personne.age} ans
                   </span>
                 )}
@@ -105,7 +105,7 @@ export default function PersonneDetailContent({
                 <span className="ml-1">{getNomPrenom(personne.mother)}</span>
               </li>
               <li className="flex items-center gap-2 py-2">
-                <Heart className="w-5 h-5 text-rose-400" aria-hidden />
+                <Heart className="w-5 h-5 text-rose-500" aria-hidden />
                 <span className="font-semibold text-brand w-1/3">
                   Conjoint :
                 </span>
@@ -113,7 +113,7 @@ export default function PersonneDetailContent({
               </li>
             </ul>
             {personne.notes && (
-              <div className="bg-brand-900/30 border-l-4 border-brand text-brand-100 py-2 px-4 mb-3 flex items-center gap-2">
+              <div className="bg-brand-50 border-l-4 border-brand text-brand-800 py-2 px-4 mb-3 flex items-center gap-2">
                 <Info className="w-5 h-5 text-brand" aria-hidden />
                 {personne.notes}
               </div>

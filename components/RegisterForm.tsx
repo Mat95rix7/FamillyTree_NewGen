@@ -100,7 +100,7 @@ const RegisterForm = () => {
 
   return (
     <div className="w-full max-w-xs">
-      <h1 className="text-4xl mb-10 text-gold-500 font-bold capitalize text-center">
+      <h1 className="text-4xl mb-10 text-gold-700 font-bold capitalize text-center">
         Inscription
       </h1>
       <form onSubmit={handleSubmit} className="flex flex-col w-full max-w-xs">
@@ -126,7 +126,7 @@ const RegisterForm = () => {
           <p
             id="register-username-error"
             role="alert"
-            className="mb-3 text-center text-sm text-gold-500"
+            className="mb-3 text-center text-sm text-danger-700"
           >
             {errors.username}
           </p>
@@ -151,7 +151,7 @@ const RegisterForm = () => {
           <p
             id="register-email-error"
             role="alert"
-            className="mb-3 text-center text-sm text-gold-500"
+            className="mb-3 text-center text-sm text-danger-700"
           >
             {errors.email}
           </p>
@@ -179,7 +179,7 @@ const RegisterForm = () => {
           <p
             id="register-password-error"
             role="alert"
-            className="mb-3 text-center text-sm text-gold-500"
+            className="mb-3 text-center text-sm text-danger-700"
           >
             {errors.password}
           </p>
@@ -194,7 +194,7 @@ const RegisterForm = () => {
         <button type="submit" disabled={isLoading} className={AUTH_SUBMIT_CLASS}>
           {isLoading ? "Inscription..." : "Inscription"}
         </button>
-        <p className="text-white text-center mt-3 text-sm">
+        <p className="text-fg-soft text-center mt-3 text-sm">
           Vous avez déjà un compte ?{" "}
           <Link href="/auth/login" className={AUTH_LINK_CLASS}>
             Connectez-vous

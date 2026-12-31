@@ -62,9 +62,9 @@ export default function UserModal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-surface rounded-lg p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="bg-surface border border-border-subtle shadow-xl rounded-lg p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
       >
-        <h3 id={titleId} className="text-lg font-semibold mb-4">
+        <h3 id={titleId} className="text-lg font-semibold text-brand-800 mb-4">
           {title}
         </h3>
         <form className="space-y-4" onSubmit={handleSubmit} aria-busy={submitting}>
@@ -80,7 +80,7 @@ export default function UserModal({
               autoComplete="username"
               value={form.username}
               onChange={(e) => onChange({ ...form, username: e.target.value })}
-              className="w-full p-2 border rounded-lg"
+              className="w-full p-2 border border-border-strong rounded-lg bg-surface-raised text-foreground"
               required
             />
           </div>
@@ -95,7 +95,7 @@ export default function UserModal({
               autoComplete="email"
               value={form.email}
               onChange={(e) => onChange({ ...form, email: e.target.value })}
-              className="w-full p-2 border rounded-lg"
+              className="w-full p-2 border border-border-strong rounded-lg bg-surface-raised text-foreground"
               required
             />
           </div>
@@ -111,7 +111,7 @@ export default function UserModal({
                 autoComplete="new-password"
                 value={form.password}
                 onChange={(e) => onChange({ ...form, password: e.target.value })}
-                className="w-full p-2 border rounded-lg"
+                className="w-full p-2 border border-border-strong rounded-lg bg-surface-raised text-foreground"
                 required
               />
               <p className="text-xs text-fg-muted mt-1">
@@ -127,7 +127,7 @@ export default function UserModal({
               id="user-modal-role"
               value={form.role}
               onChange={(e) => onChange({ ...form, role: e.target.value })}
-              className="w-full p-2 border rounded-lg bg-surface-raised"
+              className="w-full p-2 border border-border-strong rounded-lg bg-surface-raised text-foreground"
             >
               <option value="user">Utilisateur</option>
               <option value="admin">Administrateur</option>
@@ -156,7 +156,7 @@ export default function UserModal({
             <button
               type="submit"
               disabled={submitting}
-              className={`px-4 py-2 text-white rounded-lg disabled:opacity-50 ${
+              className={`px-4 py-2 text-fg-inverse rounded-lg disabled:opacity-50 ${
                 isEdit
                   ? "bg-info-600 hover:bg-info-700"
                   : "bg-success-600 hover:bg-success-700"

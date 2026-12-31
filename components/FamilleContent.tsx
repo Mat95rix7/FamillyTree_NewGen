@@ -24,9 +24,9 @@ function FamilyMember({ role, personne, link, small = false, ordre = 0 }: Family
 
   const card = (
     <div
-      className={`card flex flex-col items-center ${minWidth} mx-2 !py-8 p-1 md:p-4 bg-gradient-to-b from-brand-950 via-brand-900 to-brand-800 rounded-2xl shadow-md border-2 ${border} hover:shadow-brand/40 hover:scale-105 transition-all duration-300 ease-in-out group relative`}
+      className={`card flex flex-col items-center ${minWidth} mx-2 !py-8 p-1 md:p-4 bg-gradient-to-b from-surface-raised to-surface-alt rounded-2xl shadow-md border-2 ${border} hover:shadow-brand/20 hover:scale-105 transition-all duration-300 ease-in-out group relative`}
     >
-      <div className="text-brand text-sm mb-1 text-center">{role}</div>
+      <div className="text-brand-700 text-sm font-semibold mb-1 text-center">{role}</div>
 
       <PhotoImage
         src={photoSrc}
@@ -35,15 +35,15 @@ function FamilyMember({ role, personne, link, small = false, ordre = 0 }: Family
         height={imageSize}
         pixelSize={imageSize}
         style={{ width: imageSize, height: imageSize, objectFit: "cover" }}
-        className={`rounded-full border-4 border-brand mb-2 shadow transition-transform duration-500 group-hover:rotate-3 group-hover:scale-110 ${
-          personne ? "" : "bg-surface-raised"
+        className={`rounded-full border-4 border-brand-500 mb-2 shadow transition-transform duration-500 group-hover:rotate-3 group-hover:scale-110 ${
+          personne ? "" : "bg-surface-muted"
         }`}
       />
 
       <div
         className={`font-bold mt-1 text-center text-lg ${
           personne
-            ? "group-hover:text-secondary-500 !text-warning-300 transition"
+            ? "text-brand-800 group-hover:text-secondary-700 transition"
             : "text-fg-muted"
         }`}
       >
@@ -51,12 +51,12 @@ function FamilyMember({ role, personne, link, small = false, ordre = 0 }: Family
       </div>
 
       {personne?.age != null && (
-        <div className="absolute top-0 right-0 bg-warning-400 text-fg-inverse font-bold text-xs px-2 py-1 rounded-bl-lg rounded-tr-xl">
+        <div className="absolute top-0 right-0 bg-warning-400 text-warning-800 font-bold text-xs px-2 py-1 rounded-bl-lg rounded-tr-xl">
           {personne.age} ans
         </div>
       )}
 
-      <div className="text-xs text-center text-fg-soft mt-1">
+      <div className="text-xs text-center text-fg-muted mt-1">
         {birth || "Inconnue"}
       </div>
     </div>
@@ -120,7 +120,7 @@ export default function FamilleContent({ famille }: { famille: FamilleData }) {
 
   return (
     <div className="container py-8 mx-auto">
-      <h2 className="text-2xl font-bold text-brand-300 mb-8 text-center">
+      <h2 className="text-2xl font-bold text-brand-700 mb-8 text-center">
         Famille de {pere?.first_name} {pere?.last_name}
       </h2>
 
@@ -204,7 +204,7 @@ export default function FamilleContent({ famille }: { famille: FamilleData }) {
       <div className="flex justify-center mt-8">
         <Link
           href="/familles"
-          className="bg-surface-raised text-white font-bold py-2 px-5 rounded shadow-md hover:scale-105 transition"
+          className="bg-surface-raised text-brand-800 font-bold py-2 px-5 rounded border border-border-strong shadow-md hover:bg-surface-hover hover:scale-105 transition"
         >
           Retour à la liste
         </Link>

@@ -2,8 +2,8 @@ import type { ChangeEvent } from "react";
 import { User as UserIcon } from "lucide-react";
 
 const INPUT_CLASS =
-  "w-full p-2 rounded bg-surface border border-brand text-white";
-const LABEL_CLASS = "block text-brand-300 font-semibold mb-1";
+  "w-full p-2 rounded bg-surface border border-brand text-foreground focus:outline-none focus:ring-2 focus:ring-brand";
+const LABEL_CLASS = "block text-brand-800 font-semibold mb-1";
 
 interface IdentityFieldsProps {
   firstName: string;
@@ -38,7 +38,7 @@ export default function IdentityFields({
 
   return (
     <>
-      <h3 className="text-xl font-bold text-brand-300 mb-4 flex items-center gap-2">
+      <h3 className="text-xl font-bold text-brand-700 mb-4 flex items-center gap-2">
         <UserIcon className="w-6 h-6 text-brand" aria-hidden />
         Identité
       </h3>

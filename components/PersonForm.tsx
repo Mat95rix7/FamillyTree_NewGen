@@ -216,7 +216,7 @@ export default function PersonForm({
         encType="multipart/form-data"
       >
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-brand-300 mb-2">
+          <h2 className="text-2xl font-bold text-brand-700 mb-2">
             {mode === "edit"
               ? "Modifier une personne"
               : "Ajouter une personne"}
@@ -257,7 +257,7 @@ export default function PersonForm({
         <div className="mb-4">
           <label
             htmlFor="notes"
-            className="block text-brand-300 font-semibold mb-1"
+            className="block text-brand-800 font-semibold mb-1"
           >
             Notes
           </label>
@@ -265,14 +265,14 @@ export default function PersonForm({
             id="notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full p-2 rounded bg-surface border border-brand text-white min-h-[80px] resize-vertical"
+            className="w-full p-2 rounded bg-surface border border-brand text-foreground min-h-[80px] resize-vertical"
           />
         </div>
 
         {submitError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-danger-400/50 bg-danger-400/10 px-4 py-3 text-center text-sm font-semibold text-danger-400"
+            className="mb-4 rounded-lg border border-danger-500/50 bg-danger-100 px-4 py-3 text-center text-sm font-semibold text-danger-700"
           >
             {submitError}
           </div>
@@ -282,9 +282,9 @@ export default function PersonForm({
           <button
             type="submit"
             disabled={loading}
-            className="bg-gradient-to-r from-success-400 to-brand text-fg-inverse font-bold py-2 px-8 rounded shadow-md hover:scale-105 hover:shadow-success-400 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-gradient-to-r from-success-600 to-success-700 text-fg-inverse font-bold py-2 px-8 rounded shadow-md hover:scale-105 hover:from-success-700 hover:to-success-700 hover:shadow-success-700/40 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <CheckCircleIcon className="w-5 h-5 text-success-700" aria-hidden />
+            <CheckCircleIcon className="w-5 h-5 text-fg-inverse" aria-hidden />
             {loading ? "Enregistrement..." : "Enregistrer"}
           </button>
 
@@ -292,7 +292,7 @@ export default function PersonForm({
             <button
               type="button"
               onClick={resetForm}
-              className="bg-surface-hover text-white font-bold py-2 px-8 rounded shadow-md hover:bg-surface-raised transition"
+              className="bg-surface-hover text-foreground border border-border-strong font-bold py-2 px-8 rounded shadow-md hover:bg-surface-raised transition"
             >
               Réinitialiser
             </button>

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Généalogie",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
   formatDetection: {
     telephone: false,
@@ -63,8 +63,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "dark",
-  themeColor: "#1e2430",
+  colorScheme: "light",
+  themeColor: "#252e23",
 };
 
 interface RootLayoutProps {
@@ -77,7 +77,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <body className={`${geistSans.variable} antialiased`}>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-white focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-foreground focus:shadow-lg"
         >
           Aller au contenu principal
         </a>
@@ -86,7 +86,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <AuthProvider>
           <Suspense
             fallback={
-              <div className="w-full h-[60px] bg-gradient-to-r from-brand to-secondary border-b-4 border-brand shadow-lg" />
+              <div className="w-full h-[60px] bg-brand-950 border-b-4 border-secondary shadow-lg" />
             }
           >
             <Navbar />

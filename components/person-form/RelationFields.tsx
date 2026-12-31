@@ -2,8 +2,8 @@ import { Users as UsersIcon } from "lucide-react";
 import type { Personne } from "@/types";
 
 const INPUT_CLASS =
-  "w-full p-2 rounded bg-surface border border-brand text-white";
-const LABEL_CLASS = "block text-brand-300 font-semibold mb-1";
+  "w-full p-2 rounded bg-surface border border-brand text-foreground focus:outline-none focus:ring-2 focus:ring-brand";
+const LABEL_CLASS = "block text-brand-800 font-semibold mb-1";
 
 interface RelationFieldsProps {
   gender: string;
@@ -87,9 +87,9 @@ export default function RelationFields({
 
   return (
     <>
-      <hr className="my-6 border-brand-700" />
+      <hr className="my-6 border-border" />
 
-      <h3 className="text-xl font-bold text-brand-300 mb-4 flex items-center gap-2">
+      <h3 className="text-xl font-bold text-brand-700 mb-4 flex items-center gap-2">
         <UsersIcon className="w-6 h-6 text-brand" aria-hidden />
         Famille et relations
       </h3>
@@ -150,7 +150,7 @@ export default function RelationFields({
                 type="button"
                 onClick={onShowDateDeces}
                 aria-label="Ajouter la date de décès"
-                className="w-full text-brand font-bold text-lg px-2 py-1 rounded hover:bg-brand-900/30 transition text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                className="w-full bg-transparent text-brand-700 font-bold text-lg px-2 py-1 rounded hover:bg-brand-50 transition text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               >
                 Plus
               </button>

@@ -8,14 +8,18 @@ import PhotoImage from "@/components/PhotoImage";
 
 const PAGE_SIZE = 12;
 
+// 1 colonne sous 360px, 2 colonnes ensuite, 4 sur grand écran
+const GRID_CLASS =
+  "grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8";
+
 const FamilleCard = memo(function FamilleCard({ pere }: { pere: Personne }) {
   const photoSrc = getPhotoUrl(pere.photo);
 
   return (
-    <div className="card bg-surface-alt text-white shadow-lg rounded-2xl h-full flex flex-col items-center p-6">
+    <div className="card bg-surface-alt text-foreground shadow-lg rounded-2xl h-full min-w-0 flex flex-col items-center p-3 sm:p-6">
       <Link
         href={`/familles/${pere.id}`}
-        className="flex flex-col items-center text-white hover:text-brand-300 transition rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-alt"
+        className="w-full min-w-0 flex flex-col items-center text-center text-foreground hover:text-brand-700 transition rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-alt"
       >
         <PhotoImage
           src={photoSrc}
@@ -26,10 +30,10 @@ const FamilleCard = memo(function FamilleCard({ pere }: { pere: Personne }) {
           style={{ width: 90, height: 90, objectFit: "cover" }}
           className="object-cover rounded-full border-4 border-brand mb-3 shadow-md"
         />
-        <h3 className="text-xl font-bold mb-1">
+        <h3 className="w-full break-words text-base sm:text-xl font-bold mb-1">
           {pere.last_name?.charAt(0)}. {pere.first_name}
         </h3>
-        <span className="inline-block bg-brand text-fg-inverse font-semibold px-3 py-1 rounded-full mt-1">
+        <span className="inline-block whitespace-nowrap bg-brand text-fg-inverse text-sm sm:text-base font-semibold px-2 sm:px-3 py-1 rounded-full mt-1">
           Voir la famille
         </span>
       </Link>
@@ -86,14 +90,14 @@ export default function FamillesClient({ peres }: FamillesClientProps) {
 
   return (
     <div className="container py-8 mx-auto">
-      <h1 className="text-3xl font-bold text-brand-300 mb-8">
+      <h1 className="text-2xl sm:text-3xl font-bold text-brand-700 mb-8 mx-3 sm:mx-5 md:mx-0">
         Liste des Familles ( {filteredFamilles.length} )
       </h1>
-      <div className="mb-6 bg-surface/50 backdrop-blur-sm rounded-lg p-4 shadow-lg flex flex-col sm:flex-row sm:items-center gap-4 mx-5 md:mx-0">
-        <div className="flex flex-1 items-center gap-4">
+      <div className="mb-6 bg-surface/50 backdrop-blur-sm rounded-lg p-3 sm:p-4 shadow-lg flex flex-col sm:flex-row sm:items-center gap-4 mx-3 sm:mx-5 md:mx-0">
+        <div className="flex flex-1 flex-col min-[430px]:flex-row min-[430px]:items-center gap-2 min-[430px]:gap-4">
           <label
             htmlFor="search"
-            className="text-brand-100 font-medium whitespace-nowrap"
+            className="text-brand-800 font-medium whitespace-nowrap"
           >
             Rechercher :
           </label>
@@ -107,14 +111,14 @@ export default function FamillesClient({ peres }: FamillesClientProps) {
               setSearchTerm(e.target.value);
               setPage(1);
             }}
-            className="flex-1 px-4 py-2 rounded-md bg-surface-raised text-white placeholder:text-fg-muted border border-border-strong focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand"
+            className="w-full min-w-0 min-[430px]:flex-1 px-4 py-2 rounded-md bg-surface-raised text-foreground placeholder:text-fg-muted border border-border-strong focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand"
           />
         </div>
         <button
           type="button"
           aria-pressed={groupBy}
           onClick={() => setGroupBy((value) => !value)}
-          className="w-full sm:w-auto px-4 py-2 rounded-md bg-brand-500 hover:bg-brand-600 text-white font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+          className="w-full sm:w-auto px-4 py-2 rounded-md bg-brand hover:bg-brand-hover text-fg-inverse font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
         >
           {groupBy ? "Afficher sans tri" : "Trier par nom de famille"}
         </button>
@@ -123,17 +127,17 @@ export default function FamillesClient({ peres }: FamillesClientProps) {
       {filteredFamilles.length === 0 ? (
         <div
           role="status"
-          className="bg-warning-100 text-warning-800 rounded p-4 text-center"
+          className="bg-warning-100 text-warning-800 rounded p-4 text-center mx-3 sm:mx-5 md:mx-0"
         >
           Aucune Famille trouvée.
         </div>
       ) : groupedFamilles ? (
         groupedFamilles.lastNames.map((lastName) => (
-          <div key={lastName} className="mb-10 mx-5 md:mx-0">
-            <h2 className="text-2xl font-bold text-brand-200 mb-4">
+          <div key={lastName} className="mb-10 mx-3 sm:mx-5 md:mx-0">
+            <h2 className="text-xl sm:text-2xl font-bold text-brand-700 mb-4 break-words">
               {lastName}
             </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 ">
+            <div className={GRID_CLASS}>
               {groupedFamilles.groups[lastName].map((pere) => (
                 <FamilleCard key={pere.id} pere={pere} />
               ))}
@@ -141,7 +145,7 @@ export default function FamillesClient({ peres }: FamillesClientProps) {
           </div>
         ))
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 mx-5 md:mx-0">
+        <div className={`${GRID_CLASS} mx-3 sm:mx-5 md:mx-0`}>
           {pagedFamilles.map((pere) => (
             <FamilleCard key={pere.id} pere={pere} />
           ))}
@@ -149,23 +153,23 @@ export default function FamillesClient({ peres }: FamillesClientProps) {
       )}
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 mt-8 text-sm">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-8 mx-3 text-sm">
           <button
             type="button"
             onClick={() => setPage(Math.max(1, safePage - 1))}
             disabled={safePage === 1}
-            className="px-4 py-2 rounded-md bg-surface-raised text-white hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition"
+            className="px-3 sm:px-4 py-2 rounded-md bg-surface-raised text-foreground hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition"
           >
             Précédent
           </button>
-          <span className="text-brand-200">
+          <span className="text-fg-muted">
             Page {safePage} sur {totalPages}
           </span>
           <button
             type="button"
             onClick={() => setPage(Math.min(totalPages, safePage + 1))}
             disabled={safePage === totalPages}
-            className="px-4 py-2 rounded-md bg-surface-raised text-white hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition"
+            className="px-3 sm:px-4 py-2 rounded-md bg-surface-raised text-foreground hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed transition"
           >
             Suivant
           </button>

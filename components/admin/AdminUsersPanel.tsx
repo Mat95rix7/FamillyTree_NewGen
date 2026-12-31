@@ -200,13 +200,13 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
   return (
     <div className="px-4 py-6 sm:px-0">
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-lg font-medium text-white">
+        <h2 className="text-lg font-medium text-brand-800">
           Gestion des utilisateurs
         </h2>
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-info-600 hover:bg-info-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-300"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-fg-inverse bg-info-600 hover:bg-info-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 focus-visible:ring-offset-2"
         >
           <Plus className="h-4 w-4 mr-2" aria-hidden />
           Nouvel utilisateur
@@ -217,7 +217,7 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
       <div className="mb-4">
         <div className="relative">
           <Search
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-neutral-400"
+            className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-fg-muted"
             aria-hidden
           />
           <input
@@ -230,13 +230,13 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            className="pl-10 pr-4 py-2 w-full border border-border-strong rounded-lg bg-surface-raised text-white placeholder:text-fg-muted focus:ring-2 focus:ring-info-500 focus:border-transparent"
+            className="pl-10 pr-4 py-2 w-full border border-border-strong rounded-lg bg-surface-raised text-foreground placeholder:text-fg-muted focus:ring-2 focus:ring-info-600 focus:border-transparent"
           />
         </div>
       </div>
 
       {usersError && (
-        <div role="alert" className="mb-4 text-center text-danger-400">
+        <div role="alert" className="mb-4 text-center text-danger-700">
           {usersError}
         </div>
       )}
@@ -259,24 +259,24 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
                     <div
                       className={`flex-shrink-0 h-10 w-10 rounded-full flex items-center justify-center ${
                         user.role === "admin"
-                          ? "bg-danger-100"
-                          : "bg-neutral-100"
+                          ? "bg-secondary-100"
+                          : "bg-surface"
                       }`}
                     >
                       {user.role === "admin" ? (
-                        <Shield className="h-5 w-5 text-danger-600" aria-hidden />
+                        <Shield className="h-5 w-5 text-secondary-700" aria-hidden />
                       ) : (
-                        <Users className="h-5 w-5 text-neutral-600" aria-hidden />
+                        <Users className="h-5 w-5 text-brand-700" aria-hidden />
                       )}
                     </div>
                     <div className="ml-4">
                       <div className="flex items-center">
-                        <p className="text-xl font-bold text-neutral-700">
+                        <p className="text-xl font-bold text-brand-800">
                           {user.username}
                         </p>
                         {!user.isActive && (
                           <UserX
-                            className="h-4 w-4 text-danger-500 ml-2"
+                            className="h-4 w-4 text-danger-700 ml-2"
                             aria-hidden
                           />
                         )}
@@ -286,8 +286,8 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                             user.role === "admin"
-                              ? "bg-danger-100 text-danger-800"
-                              : "bg-neutral-100 text-neutral-800"
+                              ? "bg-secondary-100 text-secondary-700"
+                              : "bg-surface text-brand-800"
                           }`}
                         >
                           {user.role === "admin"
@@ -302,7 +302,7 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
                       type="button"
                       onClick={() => openEditModal(user)}
                       aria-label={`Modifier ${user.username}`}
-                      className="p-2 rounded text-neutral-500 hover:text-info-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-400"
+                      className="p-2 rounded bg-transparent text-fg-soft hover:bg-surface hover:text-info-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600"
                     >
                       <Edit3 className="h-4 w-4" aria-hidden />
                     </button>
@@ -310,7 +310,7 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
                       type="button"
                       onClick={() => deleteUser(user.id)}
                       aria-label={`Supprimer ${user.username}`}
-                      className="p-2 rounded text-neutral-500 hover:text-danger-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-400"
+                      className="p-2 rounded bg-transparent text-fg-soft hover:bg-surface hover:text-danger-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-600"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden />
                     </button>
@@ -325,7 +325,7 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
       {/* Pagination */}
       {pagination.pages > 1 && (
         <div className="flex items-center justify-between mt-6">
-          <div className="text-sm text-neutral-200">
+          <div className="text-sm text-fg-muted">
             Page {pagination.currentPage} sur {pagination.pages}
           </div>
           <div className="flex space-x-2">
@@ -333,7 +333,7 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
               type="button"
               onClick={() => setCurrentPage((page) => page - 1)}
               disabled={currentPage === 1}
-              className="px-3 py-1 border border-border-strong rounded text-sm text-white hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-400 disabled:opacity-50"
+              className="px-3 py-1 border border-border-strong rounded text-sm bg-surface-raised text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 disabled:opacity-50"
             >
               Précédent
             </button>
@@ -341,7 +341,7 @@ export default function AdminUsersPanel({ onMutated }: AdminUsersPanelProps) {
               type="button"
               onClick={() => setCurrentPage((page) => page + 1)}
               disabled={currentPage === pagination.pages}
-              className="px-3 py-1 border border-border-strong rounded text-sm text-white hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-400 disabled:opacity-50"
+              className="px-3 py-1 border border-border-strong rounded text-sm bg-surface-raised text-foreground hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 disabled:opacity-50"
             >
               Suivant
             </button>

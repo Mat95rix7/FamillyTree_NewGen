@@ -13,10 +13,10 @@ interface AdminDashboardProps {
 }
 
 const tabClass = (isActive: boolean) =>
-  `w-1/2 py-4 px-1 border-b-2 font-medium text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-400 rounded-t ${
+  `w-1/2 py-4 px-1 border-b-2 bg-transparent font-medium text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-600 rounded-t ${
     isActive
-      ? "border-info-400 text-info-400"
-      : "border-transparent text-fg-muted hover:text-white"
+      ? "border-info-700 text-info-700"
+      : "border-transparent text-fg-muted hover:bg-surface-hover hover:text-brand-800"
   }`;
 
 export default function AdminDashboard({
@@ -35,22 +35,17 @@ export default function AdminDashboard({
   return (
     <div className="min-h-screen dark-bg-animated">
       {/* En-tête */}
-      <header className="shadow-sm border-b border-border-subtle">
+      <header className="bg-surface shadow-sm border-b border-border-subtle">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <h1 className="text-2xl font-bold text-white">Administration</h1>
-            <div className="flex items-center space-x-4">
-              <ShieldCheck className="h-6 w-6 text-success-600" aria-hidden />
-              <span className="text-xl text-neutral-200 font-bold">
-                Administrateur
-              </span>
-            </div>
+          <div className="flex items-center py-6">
+            <ShieldCheck className="h-6 w-6 text-danger-700" aria-hidden />
+            <h1 className="text-2xl font-bold text-brand-800 mx-2">Administration</h1>
           </div>
         </div>
       </header>
 
       {/* Navigation */}
-      <nav aria-label="Sections d'administration" className="border-b border-border-subtle">
+      <nav aria-label="Sections d'administration" className="bg-surface border-b border-border-subtle">
         <div className="max-w-7xl mx-auto px-4 my-3 sm:px-6 lg:px-8">
           <div
             role="tablist"

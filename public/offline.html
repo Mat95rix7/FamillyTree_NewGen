@@ -3,18 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1e2430" />
+    <meta name="theme-color" content="#252e23" />
     <title>Hors ligne — My Genealogy</title>
     <style>
       :root {
-        color-scheme: dark;
-        --background: #1e2430;
-        --surface: #2a3344;
-        --foreground: #eef2f7;
-        --fg-soft: #cbd5e1;
-        --brand: #22c3de;
-        --secondary: #8b7cf6;
-        --gold: #fcd34d;
+        color-scheme: light;
+        --background: #e6e4d6;
+        --surface: #f4f3e8;
+        --foreground: #232a20;
+        --fg-soft: #3a4436;
+        --fg-muted: #5a6454;
+        --brand: #4f6b45;
+        --brand-dark: #3b5233;
+        --secondary: #9a583c;
+        --gold: #8a641b;
       }
 
       * {
@@ -33,8 +35,8 @@
         justify-content: center;
         padding: 24px;
         background:
-          radial-gradient(circle at 20% 20%, rgba(34, 195, 222, 0.16), transparent 45%),
-          radial-gradient(circle at 80% 80%, rgba(139, 124, 246, 0.18), transparent 45%),
+          radial-gradient(circle at 20% 20%, rgba(79, 107, 69, 0.14), transparent 45%),
+          radial-gradient(circle at 80% 80%, rgba(154, 88, 60, 0.14), transparent 45%),
           var(--background);
         color: var(--foreground);
         font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
@@ -46,10 +48,10 @@
         width: 100%;
         max-width: 440px;
         padding: 36px 28px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid #c4c3b0;
         border-radius: 24px;
-        background: rgba(42, 51, 68, 0.82);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        background: var(--surface);
+        box-shadow: 0 24px 60px rgba(37, 46, 35, 0.18);
       }
 
       .badge {
@@ -60,14 +62,15 @@
         align-items: center;
         justify-content: center;
         border-radius: 24px;
-        background: linear-gradient(135deg, var(--brand), var(--secondary));
-        box-shadow: 0 12px 30px rgba(34, 195, 222, 0.25);
+        background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+        box-shadow: 0 12px 30px rgba(79, 107, 69, 0.25);
       }
 
       h1 {
         margin: 0 0 10px;
         font-size: 1.6rem;
         line-height: 1.2;
+        color: var(--foreground);
       }
 
       p {
@@ -80,8 +83,8 @@
         display: inline-block;
         padding: 12px 24px;
         border-radius: 12px;
-        background: linear-gradient(135deg, var(--brand), var(--secondary));
-        color: #081018;
+        background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+        color: #fbfaf3;
         font-weight: 700;
         text-decoration: none;
         transition: transform 0.15s ease, filter 0.15s ease;
@@ -90,7 +93,7 @@
       a:hover,
       a:focus-visible {
         transform: translateY(-1px);
-        filter: brightness(1.08);
+        filter: brightness(1.06);
       }
 
       a:focus-visible {
@@ -101,7 +104,7 @@
       .hint {
         margin: 18px 0 0;
         font-size: 0.85rem;
-        color: #94a3b8;
+        color: var(--fg-muted);
       }
     </style>
   </head>
@@ -109,13 +112,13 @@
     <main>
       <div class="badge" aria-hidden="true">
         <svg width="52" height="52" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="50" cy="55" rx="36" ry="27" fill="#ffffff" fill-opacity="0.28" />
-          <ellipse cx="50" cy="55" rx="27" ry="20" fill="#ffffff" />
-          <circle cx="41" cy="51" r="5" fill="#1e2430" />
-          <circle cx="59" cy="51" r="5" fill="#1e2430" />
-          <circle cx="42.5" cy="49.5" r="1.4" fill="#ffffff" />
-          <circle cx="60.5" cy="49.5" r="1.4" fill="#ffffff" />
-          <path d="M43 61 Q50 68 57 61" stroke="#1e2430" stroke-width="3" stroke-linecap="round" fill="none" />
+          <ellipse cx="50" cy="57" rx="36" ry="27" fill="#cbd8bb" fill-opacity="0.55" />
+          <ellipse cx="50" cy="57" rx="27" ry="20" fill="#cbd8bb" />
+          <circle cx="41" cy="53" r="5" fill="#9a583c" />
+          <circle cx="59" cy="53" r="5" fill="#9a583c" />
+          <circle cx="42.5" cy="51.5" r="1.4" fill="#ffffff" />
+          <circle cx="60.5" cy="51.5" r="1.4" fill="#ffffff" />
+          <path d="M43 63 Q50 70 57 63" stroke="#3b5233" stroke-width="3" stroke-linecap="round" fill="none" />
         </svg>
       </div>
       <h1>Vous êtes hors ligne</h1>

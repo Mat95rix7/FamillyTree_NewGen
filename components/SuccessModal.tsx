@@ -55,7 +55,7 @@ const SuccessModal = ({ showModal, setShowModal, type }: SuccessModalProps) => {
           type="button"
           onClick={close}
           aria-label="Fermer la fenêtre"
-          className="absolute top-3 right-3 z-10 rounded-full p-1 !bg-transparent text-neutral-600 hover:bg-neutral-100 transition-colors"
+          className="absolute top-3 right-3 z-10 rounded-full p-1 !bg-transparent text-fg-muted hover:bg-surface-hover hover:text-foreground transition-colors"
         >
           <X className="h-5 w-5" aria-hidden />
         </button>
@@ -63,11 +63,11 @@ const SuccessModal = ({ showModal, setShowModal, type }: SuccessModalProps) => {
         <div className="text-center space-y-4 pt-8 px-6">
           <h2
             id="success-modal-title"
-            className="text-2xl font-bold text-neutral-800"
+            className="text-2xl font-bold text-brand-800"
           >
             {TITLES[type] || "Opération réussie!"}
           </h2>
-          <p className="text-neutral-700 text-base leading-relaxed">
+          <p className="text-fg-soft text-base leading-relaxed">
             {message?.[0]} <br />
             {message?.[1]}
           </p>
@@ -94,7 +94,7 @@ const SuccessModal = ({ showModal, setShowModal, type }: SuccessModalProps) => {
             {/* Barre de progression animée (purement décorative) */}
             <div
               aria-hidden="true"
-              className="w-full h-2 bg-neutral-100 rounded-full mt-6 overflow-hidden border border-neutral-200"
+              className="w-full h-2 bg-surface-muted rounded-full mt-6 overflow-hidden border border-border-subtle"
             >
               <div
                 className="h-full bg-gradient-to-r from-gold-400 to-gold-600 rounded-full ease-in-out"

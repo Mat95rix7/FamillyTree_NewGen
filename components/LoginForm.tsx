@@ -77,7 +77,7 @@ export function LoginForm() {
 
   return (
     <div className="w-full max-w-xs ">
-      <h1 className="text-4xl mb-10 text-gold-500 font-bold capitalize text-center">
+      <h1 className="text-4xl mb-10 text-gold-700 font-bold capitalize text-center">
         Connexion
       </h1>
       <form onSubmit={handleSubmit} className="flex flex-col w-full max-w-xs">
@@ -102,7 +102,7 @@ export function LoginForm() {
             <p
               id="login-email-error"
               role="alert"
-              className="mt-3 text-center text-sm text-gold-500"
+              className="mt-3 text-center text-sm text-danger-700"
             >
               {emailError}
             </p>
@@ -138,7 +138,7 @@ export function LoginForm() {
           {isLoading ? "Connexion..." : "Se connecter"}
         </button>
 
-        <p className="text-white text-sm text-center mt-3">
+        <p className="text-fg-soft text-sm text-center mt-3">
           Vous n&apos;avez pas de compte ?
           <Link href="/auth/register" className={AUTH_LINK_CLASS}>
             {" "}

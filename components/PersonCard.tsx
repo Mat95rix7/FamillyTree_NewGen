@@ -18,19 +18,20 @@ function PersonCard({ personne }: PersonCardProps) {
   return (
     <Link
       href={`/personnes/${personne.id}`}
-      className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="block h-full min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      <div className="relative bg-surface rounded-xl px-4 py-6 shadow hover:shadow-lg hover:scale-[1.02] transition cursor-pointer flex items-center gap-8 mx-5 md:mx-0">
+      {/* Pas de marge latérale ici : la grille de la page s'en charge */}
+      <div className="relative h-full bg-surface rounded-xl border border-border-subtle px-3 sm:px-4 pt-8 pb-4 sm:pb-6 shadow hover:shadow-lg hover:scale-[1.02] transition cursor-pointer flex items-center gap-3 sm:gap-6">
         <PhotoImage
           src={photoSrc}
           alt={personne.first_name || "Photo de profil"}
           width={80}
           height={80}
           pixelSize={80}
-          className="mt-0! size-20 shrink-0 rounded-full border-2 border-brand-500 bg-surface-raised object-cover"
+          className="mt-0! size-14 sm:size-20 shrink-0 rounded-full border-2 border-brand-500 bg-surface-raised object-cover"
         />
-        <div className="flex-1">
-          <h3 className="text-brand-200 font-bold">
+        <div className="flex-1 min-w-0 break-words">
+          <h3 className="text-brand-800 font-bold">
             {personne.last_name} {personne.first_name}
           </h3>
           <p>
@@ -44,7 +45,7 @@ function PersonCard({ personne }: PersonCardProps) {
             {personne.birth_place || "Lieu ?"}
           </p>
         </div>
-        <div className="absolute top-0 right-0 bg-warning-400 text-fg-inverse font-bold text-md px-2 rounded-bl-lg rounded-tr-xl">
+        <div className="absolute top-0 right-0 bg-warning-400 text-warning-800 font-bold text-sm sm:text-base px-2 rounded-bl-lg rounded-tr-xl">
           {birthYear}
         </div>
       </div>

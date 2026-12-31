@@ -17,27 +17,27 @@ export default function Home() {
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
             >
-              <ellipse cx="50" cy="60" rx="40" ry="30" fill="var(--background-soft)" />
-              <ellipse cx="50" cy="60" rx="30" ry="22" fill="var(--brand)" />
-              <circle cx="40" cy="55" r="6" fill="var(--secondary)" />
-              <circle cx="60" cy="55" r="6" fill="var(--secondary)" />
-              <ellipse cx="50" cy="75" rx="12" ry="6" fill="var(--success)" />
-              <ellipse cx="50" cy="80" rx="6" ry="2" fill="var(--background)" />
-              <ellipse cx="40" cy="53" rx="2" ry="1" fill="var(--white)" />
-              <ellipse cx="60" cy="53" rx="2" ry="1" fill="var(--white)" />
+              <ellipse cx="50" cy="62" rx="40" ry="30" fill="var(--brand-700)" />
+              <ellipse cx="50" cy="62" rx="30" ry="22" fill="var(--brand-200)" />
+              <circle cx="40" cy="57" r="6" fill="var(--secondary)" />
+              <circle cx="60" cy="57" r="6" fill="var(--secondary)" />
+              <ellipse cx="50" cy="77" rx="12" ry="6" fill="var(--success-700)" />
+              <ellipse cx="50" cy="82" rx="6" ry="2" fill="var(--brand-700)" />
+              <ellipse cx="40" cy="55" rx="2" ry="1" fill="var(--white)" />
+              <ellipse cx="60" cy="55" rx="2" ry="1" fill="var(--white)" />
               <path
-                d="M44 70 Q50 78 56 70"
-                stroke="var(--white)"
+                d="M44 72 Q50 80 56 72"
+                stroke="var(--brand-700)"
                 strokeWidth="2"
                 fill="none"
               />
-              <ellipse cx="50" cy="65" rx="18" ry="6" fill="var(--background)" fillOpacity="0.12" />
+              <ellipse cx="50" cy="67" rx="18" ry="6" fill="var(--brand-700)" fillOpacity="0.12" />
             </svg>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-brand-300 mb-4 drop-shadow">
+          <h1 className="text-4xl md:text-5xl font-bold text-brand-700 mb-4 drop-shadow">
             Bienvenue dans ta Généalogie Familiale !
           </h1>
-          <p className="text-lg md:text-xl text-brand-100 mb-2">
+          <p className="text-lg md:text-xl text-fg-soft mb-2">
             Découvre, gère et amuse-toi avec ta grande Famille.
             <br />
             Ajoute des membres, explore les arbres, et partage la joie des liens familiaux !
