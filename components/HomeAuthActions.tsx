@@ -32,7 +32,7 @@ export default function HomeAuthActions() {
             className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <div
-              className="card bg-gradient-to-r from-success-700 to-brand-700 text-fg-inverse shadow-lg animate-pop p-3 md:p-8 flex flex-col items-center w-full max-w-sm md:max-w-lg mx-auto px-4 md:px-0"
+              className="card bg-linear-to-r from-success-700 to-brand-700 text-fg-inverse shadow-lg animate-pop p-3 md:p-8 flex flex-col items-center w-full max-w-sm md:max-w-lg mx-auto px-4 md:px-0"
               style={PERSONNES_DELAY}
             >
               <h2 className="text-xl md:text-3xl font-bold mb-1 md:mb-2 text-fg-inverse">
@@ -52,7 +52,7 @@ export default function HomeAuthActions() {
             className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <div
-              className="card bg-gradient-to-r from-brand-600 to-brand-800 text-fg-inverse shadow-lg animate-pop p-3 md:p-8 flex flex-col items-center w-full max-w-sm md:max-w-lg mx-auto px-4 md:px-0"
+              className="card bg-linear-to-r from-brand-600 to-brand-800 text-fg-inverse shadow-lg animate-pop p-3 md:p-8 flex flex-col items-center w-full max-w-sm md:max-w-lg mx-auto px-4 md:px-0"
               style={FAMILLES_DELAY}
             >
               <h2 className="text-xl md:text-3xl font-bold mb-1 md:mb-2 text-fg-inverse">
@@ -75,7 +75,7 @@ export default function HomeAuthActions() {
           className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <div
-            className="card bg-gradient-to-r from-secondary-600 to-secondary-700 text-fg-inverse shadow-lg animate-pop p-3 md:p-8 flex flex-col items-center mt-4 md:mt-10 w-full max-w-sm md:max-w-4xl mx-auto px-4 md:px-0"
+            className="card bg-linear-to-r from-secondary-600 to-secondary-700 text-fg-inverse shadow-lg animate-pop p-3 md:p-8 flex flex-col items-center mt-4 md:mt-10 w-full max-w-sm md:max-w-4xl mx-auto px-4 md:px-0"
             style={ADMIN_DELAY}
           >
             <h2 className="text-xl md:text-3xl font-bold mb-1 md:mb-2 text-fg-inverse">

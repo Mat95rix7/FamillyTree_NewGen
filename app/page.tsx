@@ -1,4 +1,5 @@
 import HomeAuthActions from "@/components/HomeAuthActions";
+import { InstallButton } from "@/components/InstallButton";
 
 export default function Home() {
   return (
@@ -42,6 +43,10 @@ export default function Home() {
             <br />
             Ajoute des membres, explore les arbres, et partage la joie des liens familiaux !
           </p>
+                    {/* Installation PWA */}
+          <div className="flex justify-center mb-8">
+            <InstallButton />
+          </div>
         </div>
 
         <HomeAuthActions />
